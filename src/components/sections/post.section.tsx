@@ -1,12 +1,14 @@
 'use client';
 
+import { reveal } from '@/hooks/useMotion';
 import { useTranslations } from 'next-intl';
 import { PostResponse } from '@/types/portfolio';
 import { SectionTag } from '../customs/section-tag.custom';
-import { DesktopEmpty } from '../animations/tech.animation';
+import { DesktopEmpty } from '@/components/animations/desktop-empty';
 import { Link } from '@/i18n/navigation';
 import { PostCard } from '../cards/post.card';
 import { Container } from '../wrappers/container';
+
 
 export default function BlogSection({
   posts = [],
@@ -43,6 +45,8 @@ export default function BlogSection({
               return (
                 <div
                   key={post.id}
+                  ref={reveal}
+                  style={{ animationDelay: index * 80 + 'ms' }}
                   className={isParallax ? 'parallax-up' : 'parallax-static'}
                 >
                   <PostCard item={post} />

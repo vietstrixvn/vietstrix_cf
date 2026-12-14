@@ -2,16 +2,13 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, X } from 'lucide-react';
-import Link from 'next/link';
-import { useLocale } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { SectionTag } from '../customs/section-tag.custom';
 import { Container } from '../wrappers/container';
 
 export default function FAQSection() {
   const t = useTranslations('Page.FAQ');
-  const locale = useLocale();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const toggleAccordion = (index: number) => {
@@ -74,21 +71,13 @@ export default function FAQSection() {
         </div>
 
         {/* Answer section expanding directly inside cell */}
-        <AnimatePresence initial={false}>
-          {isOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.25, ease: 'easeInOut' }}
-              className="overflow-hidden"
-            >
-              <p className="text-sm md:text-base text-slate-500 leading-relaxed mt-4 pr-4">
-                {t(`items.a${faqKey}`)}
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {isOpen && (
+          <div className="overflow-hidden">
+            <p className="text-sm md:text-base text-slate-500 leading-relaxed mt-4 pr-4">
+              {t(`items.a${faqKey}`)}
+            </p>
+          </div>
+        )}
       </div>
     );
   };
@@ -122,7 +111,7 @@ export default function FAQSection() {
                 {t('cta_label') || 'GOT SOME OTHER QUESTIONS?'}
               </p>
               <Link
-                href={`/${locale}/contact-us`}
+                href="/contact-us"
                 className="inline-block bg-main hover:bg-slate-700 text-white text-xs font-bold tracking-widest uppercase px-8 py-4 transition-colors duration-200 whitespace-nowrap"
               >
                 {t('cta_button') || 'SEND MESSAGE'}

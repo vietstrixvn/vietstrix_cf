@@ -1,9 +1,11 @@
 'use client';
 
+import { useMotionEnabled } from '@/contexts/motion.context';
 import { ArrowUp } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 export const ScrollToTopButton: React.FC = () => {
+  const motion = useMotionEnabled();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -23,7 +25,7 @@ export const ScrollToTopButton: React.FC = () => {
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: motion ? 'smooth' : 'auto' });
   };
 
   return (

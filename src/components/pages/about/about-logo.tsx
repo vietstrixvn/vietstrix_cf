@@ -9,7 +9,6 @@ export function About3DLogo() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [loading, setLoading] = useState(true);
-  const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
     if (!containerRef.current || !canvasRef.current) return;
@@ -38,8 +37,6 @@ export function About3DLogo() {
         });
       } catch (fallbackError) {
         console.error('WebGLRenderer failed to initialize completely:', fallbackError);
-        setWebglFailed(true);
-        setLoading(false);
         return;
       }
     }
@@ -79,9 +76,12 @@ export function About3DLogo() {
     let logoModel: THREE.Object3D | null = null;
     let initialScale = 1;
 
+    let disposed = false;
+    let entered = false;
     loader.load(
       '/3d/logo.glb',
       (gltf) => {
+        if (disposed) return;
         logoModel = gltf.scene;
 
         // Centering
@@ -134,8 +134,9 @@ export function About3DLogo() {
           logoGroup.rotation,
           { y: -Math.PI * 2, x: 0.1 },
           {
-            y: 0,
+            y: Math.PI / 2,
             x: 0,
+            onComplete: () => { entered = true; },
             duration: 1.8,
             ease: 'power4.out',
           }
@@ -143,9 +144,8 @@ export function About3DLogo() {
       },
       undefined,
       (error) => {
+        if (disposed) return;
         console.error('An error happened while loading 3D logo.glb:', error);
-        setWebglFailed(true);
-        setLoading(false);
       }
     );
 
@@ -164,7 +164,6 @@ export function About3DLogo() {
     window.addEventListener('resize', handleResize);
 
     // ─── Visibility-aware Animation Loop ───────────────────────────────
-    let startTime = performance.now();
     let prevTime = performance.now();
     let accumulatedTime = 0;
     let animId: number;
@@ -214,8 +213,8 @@ export function About3DLogo() {
 
       if (logoGroup && logoModel) {
         // Continuous gentle rotation (Slow and ambient, no mouse interactivity)
-        logoGroup.rotation.y += 0.006;
-        
+        if (entered) logoGroup.rotation.y += Math.min(delta, 0.05) * 0.36;
+
         // Gentle floating wave
         logoGroup.position.y = Math.sin(accumulatedTime * 1.4) * 0.12;
       }
@@ -226,6 +225,7 @@ export function About3DLogo() {
 
     // ─── Cleanup ──────────────────────────────────────────────────────
     return () => {
+      disposed = true;
       cancelAnimationFrame(animId);
       visibilityObserver.disconnect();
       window.removeEventListener('scroll', handleScroll);
@@ -257,35 +257,16 @@ export function About3DLogo() {
         }
       });
 
-      if (renderer) {
-        renderer.dispose();
-        renderer.forceContextLoss();
-      }
+      renderer.dispose();
     };
   }, []);
 
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[350px] md:h-[450px] lg:h-[550px] flex items-center justify-center overflow-hidden pointer-events-none"
+      className="relative w-full h-full flex items-center justify-center overflow-hidden pointer-events-none"
     >
-      {webglFailed ? (
-        <div className="flex flex-col items-center justify-center p-8 text-center animate-logo-pulse">
-          <img 
-            src="/icons/logo.svg" 
-            alt="Vietstrix Logo" 
-            className="w-48 h-48 md:w-64 md:h-64 object-contain brightness-110 drop-shadow-[0_0_20px_rgba(53,191,255,0.3)]"
-          />
-        </div>
-      ) : (
-        <canvas ref={canvasRef} className="w-full h-full outline-none" />
-      )}
-
-      {loading && !webglFailed && (
-        <div className="absolute inset-0 flex items-center justify-center bg-transparent z-10">
-          <div className="w-10 h-10 border-4 border-main border-t-transparent rounded-full animate-spin" />
-        </div>
-      )}
+      <canvas ref={canvasRef} data-ready={!loading} className="w-full h-full outline-none" />
     </div>
   );
 }

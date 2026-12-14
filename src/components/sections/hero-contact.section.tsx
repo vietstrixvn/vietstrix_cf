@@ -1,13 +1,14 @@
 'use client';
 
-import { ContactFormCard } from '@/components/animations/tech.animation';
+import { Illustration } from '@/components/animations/illustration';
 import { FeaturesBadge } from '@/components/customs/badge.custom';
 import { Container } from '@/components/wrappers/container';
 import React, { useRef } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 export const ContactHeroSetion = () => {
   const t = useTranslations('Contact');
+  const vi = useLocale() === 'vi';
 
   const sectionRef = useRef(null);
   return (
@@ -48,9 +49,10 @@ export const ContactHeroSetion = () => {
 
           {/* Card — hiện trên tất cả breakpoint, nằm dưới heading trên mobile */}
           <div className="flex md:flex-1 justify-center mt-2 md:mt-0 w-full">
-            <div className="w-full scale-90 sm:scale-100 origin-top">
-              <ContactFormCard />
-            </div>
+            <a href="#contact-form" className="block w-full scale-90 sm:scale-100 origin-top"
+              aria-label={vi ? 'Đến biểu mẫu liên hệ' : 'Go to contact form'}>
+              <Illustration name="ContactFormCard" />
+            </a>
           </div>
         </div>
       </Container>

@@ -4,24 +4,10 @@ import { Zap, Layers, Users, Headset } from 'lucide-react';
 import { SectionTag } from '../customs/section-tag.custom';
 import { useTranslations } from 'next-intl';
 import { Container } from '../wrappers/container';
-import { useScrollFadeIn } from '@/hooks';
+import { reveal } from '@/hooks/useMotion';
 
 export default function OurStrength() {
   const t = useTranslations('Page.Strength');
-
-  // Fade-in header items then cards — 2 calls replace the entire useEffect
-  const containerRef = useScrollFadeIn<HTMLDivElement>({
-    targets: '.strength-header-item',
-    trigger: '.strength-header',
-    stagger: 0.15,
-  });
-
-  const gridRef = useScrollFadeIn<HTMLDivElement>({
-    targets: '.strength-card',
-    trigger: '.strength-grid',
-    fromY: 40,
-  });
-
 
   const features = [
     {
@@ -48,31 +34,31 @@ export default function OurStrength() {
 
   return (
     <div
-      ref={containerRef}
       className="py-12 md:py-20 relative overflow-hidden"
       id="features"
     >
       <Container width="max-w-8xl" className="w-full mx-auto px-0 relative z-10">
         {/* Header Block */}
-        <div className="strength-header lg:text-left flex flex-col">
-          <div className="strength-header-item opacity-0">
+        <div ref={reveal} className="strength-header lg:text-left flex flex-col">
+          <div className="strength-header-item">
             <SectionTag title="Our Strength" />
           </div>
-          <p className="strength-header-item opacity-0 mt-4 text-3xl sm:text-4xl lg:text-5xl leading-tight font-extrabold tracking-tight text-foreground">
+          <p className="strength-header-item mt-4 text-3xl sm:text-4xl lg:text-5xl leading-tight font-extrabold tracking-tight text-foreground">
             {t('headline')}
           </p>
-          <p className="strength-header-item opacity-0 mt-4 max-w-4xl text-lg sm:text-xl text-muted-foreground leading-relaxed">
+          <p className="strength-header-item mt-4 max-w-4xl text-lg sm:text-xl text-muted-foreground leading-relaxed">
             {t('description')}
           </p>
         </div>
 
         {/* Strength Cards Grid */}
-        <div ref={gridRef} className="strength-grid mt-16 md:mt-24 w-full">
+        <div className="strength-grid mt-16 md:mt-24 w-full">
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-8 lg:gap-12 w-full">
             {features.map((feature) => (
               <div
                 key={feature.name}
-                className="strength-card opacity-0 relative w-full flex flex-col items-start"
+                ref={reveal}
+                className="strength-card relative w-full flex flex-col items-start"
               >
                 <dt className="flex items-start w-full">
                   {/* Styled Icon Box using high-performance CSS hardware-accelerated transitions */}

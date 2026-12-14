@@ -1,4 +1,4 @@
-import { CustomImage } from '@/components';
+import { CustomImage } from '@/components/media/image.component';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import ParticleImage from './end';
@@ -55,7 +55,7 @@ export default function FooterSection() {
       title: 'Contact Us',
       href: '/contact-us',
     },
-  ];
+  ] as const;
 
   return (
     <footer>
@@ -65,7 +65,7 @@ export default function FooterSection() {
           <div className="h-auto p-4 md:p-8 flex flex-col justify-start items-start gap-8">
             {/* Brand Section */}
             <div className=" flex items-center justify-center">
-              <Link
+              <Link prefetch={false}
                 href="/"
                 className="flex items-center gap-3 shrink-0 group"
                 id="logo-link"
@@ -86,7 +86,7 @@ export default function FooterSection() {
                 <div className="text-xs text-gray-400 font-normal">
                   © {new Date().getFullYear()} Vietstrix. All rights reserved.
                 </div>
-                <Link href="/privacy-policy" className="mt-1">
+                <Link prefetch={false} href="/privacy-policy" className="mt-1">
                   <span className="text-sm font-medium text-gray-700 hover:text-primary-600 transition-colors">Private Policy</span>
                 </Link>
               </div>
@@ -283,7 +283,7 @@ export default function FooterSection() {
               </div>
               <div className="flex flex-col justify-start items-start gap-2">
                 {services.map((service) => (
-                  <Link
+                  <Link prefetch={false}
                     key={service.title}
                     href={`/services`}
                     className="text-main hover:underline text-sm font-normal leading-5  cursor-pointer hover:text-primary-600 transition-colors"
@@ -301,9 +301,9 @@ export default function FooterSection() {
               </div>
               <div className="flex flex-col justify-start items-start gap-2">
                 {introdues.map((introdue) => (
-                  <Link
+                  <Link prefetch={false}
                     key={introdue.title}
-                    href={introdue.href as any}
+                    href={introdue.href}
                     className="text-main hover:underline text-sm font-normal leading-5  cursor-pointer hover:text-primary-600 transition-colors"
                   >
                     {introdue.title}

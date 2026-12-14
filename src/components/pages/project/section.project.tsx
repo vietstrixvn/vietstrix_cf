@@ -1,33 +1,24 @@
 'use client';
 
 import { FeaturesBadge } from '@/components/customs/badge.custom';
-import { motion } from 'framer-motion';
+import { reveal } from '@/hooks/useMotion';
 import { memo } from 'react';
 
-import { truncateHtmlToText } from '@/utils';
+import { truncateHtmlToText } from '@/utils/helpers/truncate_text.helper';
 import { Link } from '@/i18n/navigation';
-import {
-  DesktopEmpty,
-  DesktopLoader,
-} from '@/components/animations/tech.animation';
+import { DesktopEmpty } from '@/components/animations/desktop-empty';
+import dynamic from 'next/dynamic';
 import { CustomImage } from '@/components/media/image.component';
 import { ProjectListProps } from '@/types/portfolio';
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-};
+const DesktopLoader = dynamic(() => import('@/components/animations/tech.animation').then(mod => mod.DesktopLoader));
 
-const WorkItem = memo(({ item }: { item: any }) => {
+const WorkItem = memo(({ item }: { item: ProjectListProps['project'][number] }) => {
   const imageUrl = item.images?.[0]?.url || '/imgs/OG-Image.png';
 
   return (
     <Link href={{ pathname: '/projects/[slug]', params: { slug: item.slug } }}>
-      <motion.div
-        variants={itemVariants}
-        whileInView="show"
-        initial="hidden"
-        viewport={{ once: true, amount: 0.2 }}
+      <div ref={reveal}
         className="border-b border-gray-200 flex flex-col p-4 md:p-2 gap-6
                    min-h-[60vh] md:h-screen
                    backdrop-blur-sm hover:bg-gray-50/50 transition-all duration-300"
@@ -60,7 +51,7 @@ const WorkItem = memo(({ item }: { item: any }) => {
             className="w-full h-full object-cover"
           />
         </div>
-      </motion.div>
+      </div>
     </Link>
   );
 });
@@ -82,13 +73,7 @@ export const OurProjectSection: React.FC<ProjectListProps> = ({
         </div>
 
         {/* ── Right side: fullscreen cards stacked ── */}
-        <motion.div
-          className="col-span-12 lg:col-span-8"
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.1 }}
-          variants={{ show: { transition: { staggerChildren: 0.2 } } }}
-        >
+        <div className="col-span-12 lg:col-span-8">
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-12">
               <DesktopLoader />
@@ -100,7 +85,7 @@ export const OurProjectSection: React.FC<ProjectListProps> = ({
               <DesktopEmpty />
             </div>
           )}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

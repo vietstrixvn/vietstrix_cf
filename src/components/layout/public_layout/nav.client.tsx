@@ -2,19 +2,23 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { usePathname, Link } from '@/i18n/navigation';
-import { LangButton, CustomImage } from '@/components';
+import { LangButton } from '@/components/buttons/language.button';
+import { CustomImage } from '@/components/media/image.component';
 import { Container } from '@/components/wrappers/container';
 import { Icons } from '@/assets';
 import gsap from 'gsap';
+import { useMotionEnabled } from '@/contexts/motion.context';
+
+type NavHref = React.ComponentProps<typeof Link>['href'];
 
 interface DropdownItem {
   label: string;
-  href: any;
+  href: NavHref;
 }
 
 interface NavItem {
   label: string;
-  href: any;
+  href: NavHref;
   dropdown?: DropdownItem[];
 }
 
@@ -30,19 +34,17 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = !useMotionEnabled();
   const tweenRef = useRef<gsap.core.Tween | null>(null);
 
   const isWhiteTextPage = pathname === '/' || pathname === '/about-us';
 
-  const isActive = (href: any) => {
-    let pathToCheck = href;
-    if (typeof href === 'object' && href !== null && href.pathname) {
-      pathToCheck = href.pathname;
-      if (href.params) {
-        Object.entries(href.params).forEach(([key, value]) => {
-          pathToCheck = pathToCheck.replace(`[${key}]`, String(value));
-        });
-      }
+  const isActive = (href: NavHref) => {
+    let pathToCheck: string = typeof href === 'string' ? href : href.pathname;
+    if (typeof href === 'object' && 'params' in href && href.params) {
+      Object.entries(href.params).forEach(([key, value]) => {
+        pathToCheck = pathToCheck.replace(`[${key}]`, String(value));
+      });
     }
     if (pathToCheck === '/') {
       return pathname === '/';
@@ -100,7 +102,7 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
         borderColor: '#aee5ff',
         boxShadow: '0 10px 30px -10px rgba(0, 75, 161, 0.12)',
         borderRadius: '0px',
-        duration: 0.5,
+        duration: reducedMotion ? 0 : 0.5,
         ease: 'power2.out',
         onComplete: () => {
           // Remove will-change after animation completes
@@ -116,7 +118,7 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
         borderColor: 'rgba(255, 255, 255, 0)',
         boxShadow: 'none',
         borderRadius: '0px',
-        duration: 0.5,
+        duration: reducedMotion ? 0 : 0.5,
         ease: 'power2.out',
         onComplete: () => {
           if (containerRef.current) gsap.set(containerRef.current, { willChange: 'auto' });
@@ -129,7 +131,7 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
         tweenRef.current.kill();
       }
     };
-  }, [scrolled]);
+  }, [scrolled, reducedMotion]);
 
   // 🎯 GSAP mobile menu animation
   useEffect(() => {
@@ -145,13 +147,14 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
       tl.fromTo(
         overlay,
         { opacity: 0 },
-        { opacity: 1, duration: 0.25, ease: 'power2.out' }
+        { opacity: 1, duration: reducedMotion ? 0 : 0.25, ease: 'power2.out' }
       ).fromTo(
         menu,
         { x: '100%' },
-        { x: '0%', duration: 0.35, ease: 'power3.out' },
+        { x: '0%', duration: reducedMotion ? 0 : 0.35, ease: 'power3.out' },
         '<'
       );
+      return () => { tl.kill(); };
     } else {
       // Close animation
       const tl = gsap.timeline({
@@ -161,15 +164,16 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
       });
       tl.to(menu, {
         x: '100%',
-        duration: 0.3,
+        duration: reducedMotion ? 0 : 0.3,
         ease: 'power3.in'
       }).to(
         overlay,
-        { opacity: 0, duration: 0.2, ease: 'power2.in' },
-        '<0.1'
+        { opacity: 0, duration: reducedMotion ? 0 : 0.2, ease: 'power2.in' },
+        reducedMotion ? '<' : '<0.1'
       );
+      return () => { tl.kill(); };
     }
-  }, [mobileOpen]);
+  }, [mobileOpen, reducedMotion]);
 
   return (
     <header
@@ -195,7 +199,7 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
           <nav className="flex items-center justify-between gap-4 md:gap-8">
             {/* Logo */}
             <div className=" flex items-center justify-center">
-              <Link
+              <Link prefetch={false}
                 href="/"
                 className="flex items-center gap-3 shrink-0 group"
                 id="logo-link"
@@ -224,8 +228,8 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
                 const active = isActive(item.href);
                 return (
                   <div key={item.label} className="relative group/item">
-                    <Link
-                      href={item.href as any}
+                    <Link prefetch={false}
+                      href={item.href}
                       className={`relative group/link py-2 text-14 hover:scale-105 transition-all flex items-center gap-1 px-3.5 text-base ${active
                         ? 'text-secondary-100 font-bold bg-main '
                         : scrolled || !isWhiteTextPage
@@ -261,9 +265,9 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
                       <div className="absolute top-full left-0 pt-2 opacity-0 invisible -translate-y-2 group-hover/item:opacity-100 group-hover/item:visible group-hover/item:translate-y-0 transition-all z-50">
                         <div className="min-w-[220px] bg-white shadow-warm-lg border border-divider p-2">
                           {item.dropdown.map((sub) => (
-                            <Link
+                            <Link prefetch={false}
                               key={sub.label}
-                              href={sub.href as any}
+                              href={sub.href}
                               className="flex items-center gap-3 px-3.5 py-2.5 text-[0.875rem] text-secondary-800 hover:text-primary hover:bg-beige transition-colors"
                             >
                               {sub.label}
@@ -278,10 +282,10 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
             </nav>
 
             {/* Actions */}
-            <div className="flex items-center gap-4 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <div className="hidden lg:flex gap-2 space-x-2">
                 <LangButton scrolled={scrolled} />
-                <Link
+                <Link prefetch={false}
                   href="/contact-us"
                   className="bg-primary-950 text-white px-6 border-b-2 boerder-primary-200 py-2  text-[0.85rem] font-bold shadow-warm-sm hover:bg-primary-900 hover:-translate-y-0.5 transition-all"
                 >
@@ -357,8 +361,8 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
                 const active = isActive(item.href);
                 return (
                   <div key={item.label} className="flex flex-col">
-                    <Link
-                      href={item.href as any}
+                    <Link prefetch={false}
+                      href={item.href}
                       className={`px-3 py-3 text-[0.95rem] font-medium transition-all ${active
                         ? 'text-main bg-primary-50 font-bold'
                         : 'text-main hover:bg-primary-50'
@@ -370,9 +374,9 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
                     {item.dropdown && (
                       <div className="pl-4 flex flex-col gap-1 border-l-2 border-primary-100 ml-3 my-1">
                         {item.dropdown.map((sub) => (
-                          <Link
+                          <Link prefetch={false}
                             key={sub.label}
-                            href={sub.href as any}
+                            href={sub.href}
                             className="px-3 py-2 text-[0.875rem] text-secondary-700 hover:text-primary hover:bg-primary-50 transition-colors"
                             onClick={() => setMobileOpen(false)}
                           >
@@ -390,7 +394,7 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
           {/* Footer Actions */}
           <div className="px-5 py-4 border-t border-divider space-y-3">
             <LangButton />
-            <Link
+            <Link prefetch={false}
               href="/contact-us"
               className="block w-full bg-primary-950 text-white text-center px-6 py-2.5  text-[0.85rem] font-bold hover:bg-primary-900 transition-colors"
               onClick={() => setMobileOpen(false)}

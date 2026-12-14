@@ -1,0 +1,174 @@
+// Run against a production build with Playwright available on NODE_PATH.
+// node --test scripts/public-motion.test.cjs
+/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS test with an external Playwright installation */
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const baseURL = process.env.TEST_ORIGIN || 'http://localhost:3000';
+
+test('public motion and static content', async (t) => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  t.after(() => browser.close());
+
+  for (const [path, width, javaScriptEnabled, reducedMotion] of [
+    ['/', 1440, true, 'no-preference'],
+    ['/vi', 390, true, 'no-preference'],
+    ['/', 1440, false, 'no-preference'],
+    ['/vi', 1440, true, 'reduce'],
+    ['/', 390, true, 'reduce'],
+  ]) {
+    await t.test([path, width, javaScriptEnabled, reducedMotion].join(' '), async (t) => {
+      const page = await browser.newPage({
+        baseURL, viewport: { width, height: 850 }, javaScriptEnabled, reducedMotion,
+      });
+      t.after(() => page.close());
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      page.setDefaultTimeout(6000);
+      const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
+      assert.equal(response.status(), 200);
+      await page.locator('h1').waitFor();
+      const animated = javaScriptEnabled;
+      await page.locator(animated ? '[data-motion="on"]' : '[data-motion="off"]').waitFor();
+      assert.equal(await page.locator('#motion-toggle').count(), 0);
+      await page.locator('h1').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      assert.equal(await page.locator('h1').evaluate(el => getComputedStyle(el).opacity), '1');
+      assert.ok(await page.locator('h1').innerText());
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      assert.deepEqual(await page.locator('.counter-value').allTextContents(), ['8760', '15', '100', '98']);
+      assert.equal(await page.locator('.illustration > div').count(), 0);
+
+      if (!animated || width < 1024) {
+        assert.equal(await page.locator('.hero-background canvas').count(), 0);
+        assert.equal(await page.locator('.service-list h3:visible').count(), 6);
+      } else {
+        await page.locator('.pin-spacer .service-stack').waitFor();
+        await page.evaluate(() => window.scrollTo(0, 350));
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('.hero-background')).maskPosition !== '0% 0%');
+        for (const pixels of await page.locator('.hero-background canvas').evaluateAll(
+          list => list.map(canvas => canvas.width * canvas.height)
+        )) assert.ok(pixels <= 2010000);
+      }
+      const logo = page.locator('#about .brand-model');
+      await logo.scrollIntoViewIfNeeded();
+      if (animated) {
+        await logo.locator('canvas[data-ready="true"]').waitFor();
+        await page.waitForTimeout(1700);
+        const first = await logo.screenshot();
+        await page.waitForTimeout(450);
+        assert.notDeepEqual(await logo.screenshot(), first, 'the 3D logo should rotate');
+      } else {
+        assert.equal(await logo.locator('canvas').count(), 0);
+        assert.match(await logo.evaluate(el => getComputedStyle(el).backgroundImage), /logo.svg/);
+      }
+      await page.locator('#services').scrollIntoViewIfNeeded();
+      if (animated) {
+        const desktop = width >= 1024;
+        for (let i = 0; i < 6; i++) {
+          if (desktop) {
+            await page.locator('.pin-spacer:has(.service-stack)').evaluate((pin, index) => {
+              const start = scrollY + pin.getBoundingClientRect().top;
+              window.scrollTo(0, start + (pin.offsetHeight - innerHeight) * (index + 0.5) / 6);
+            }, i);
+            await page.waitForFunction(index =>
+              document.querySelectorAll('.service-stack h3')[index].parentElement.classList.contains('opacity-100'), i);
+          } else {
+            await page.locator('.service-art').nth(i).scrollIntoViewIfNeeded();
+          }
+          const card = desktop ? page.locator('.service-stack .illustration > div')
+            : page.locator('.service-art').nth(i).locator('.illustration > div');
+          await card.waitFor();
+          assert.ok(await card.evaluate(el => el.offsetWidth >= el.parentElement.clientWidth * 0.95),
+            'Service ' + (i + 1) + ' should fill the illustration area');
+        }
+      } else assert.equal(await page.locator('.illustration > div').count(), 0);
+      await page.locator('.counter-value').first().scrollIntoViewIfNeeded();
+      if (animated) await page.locator('#our-value .enter-view').first().waitFor();
+      if (animated) await page.waitForFunction(() => document.querySelector('.counter-value').textContent === '8760');
+      await page.locator('#cta').scrollIntoViewIfNeeded();
+      if (animated) assert.equal(await logo.locator('canvas[data-ready="true"]').count(), 1);
+      await page.locator('.illustration > div').first().waitFor({ state: 'detached' });
+      assert.deepEqual(errors, []);
+    });
+  }
+});
+
+test('contact links open the localized form', async (t) => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  t.after(() => browser.close());
+  for (const [path, width, selector] of [
+    ['/about-us', 1366, 'a[data-slot="button"]'],
+    ['/vi/gioi-thieu', 390, '.workflow-container a'],
+    ['/vi', 390, '.hero-buttons a:first-child'],
+    ['/services', 1366, 'a[data-slot="button"]'],
+    ['/vi/gioi-thieu', 390, 'header a[href="/vi/lien-he"]:visible'],
+  ]) {
+    await t.test(path + ' ' + selector, async (t) => {
+      const page = await browser.newPage({ baseURL, viewport: { width, height: 844 } });
+      t.after(() => page.close());
+      page.setDefaultTimeout(6500);
+      await page.addInitScript(() => localStorage.setItem('vietstrix_cookie_consent', 'declined'));
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      await page.locator('[data-motion="on"]').waitFor();
+      if (selector.startsWith('header')) await page.locator('#mobile-menu-btn').click();
+      const target = path.startsWith('/vi') ? '/vi/lien-he' : '/contact-us';
+      const link = page.locator(selector);
+      assert.equal(await link.getAttribute('href'), target);
+      await link.click();
+      await page.waitForURL(new URL(target, baseURL).href, { waitUntil: 'domcontentloaded' });
+      await page.locator('a[href="#contact-form"]').click();
+      const contact = page.locator('#contact-form');
+      await contact.waitFor();
+      await contact.locator('input[name="full_name"]').fill('Test');
+      await contact.locator('textarea[name="message"]').fill('Test message');
+      if (await contact.locator('a[href="mailto:contact@vietstrix.com"]').count()) {
+        assert.equal(await page.locator('iframe[src*="recaptcha"]').count(), 0);
+        assert.ok(await contact.locator('button[type="submit"]').isDisabled());
+      } else {
+        await contact.locator('iframe[src*="recaptcha"]').first().waitFor();
+        assert.ok(await contact.locator('button[type="submit"]').isEnabled());
+      }
+      if (path === '/about-us') await page.waitForTimeout(3500);
+      await contact.scrollIntoViewIfNeeded();
+      assert.ok(await contact.isVisible());
+      assert.deepEqual(errors, []);
+    });
+  }
+});
+
+test('About workflow keeps the cards below its heading', async (t) => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  t.after(() => browser.close());
+  for (const height of [650, 800]) {
+    const page = await browser.newPage({ baseURL, viewport: { width: 1366, height } });
+    page.setDefaultTimeout(6000);
+    await page.goto('/vi/gioi-thieu', { waitUntil: 'domcontentloaded' });
+    await page.locator('.brand-model canvas[data-ready="true"]').waitFor();
+    const row = page.locator('.story-row').first();
+    await row.scrollIntoViewIfNeeded();
+    await page.locator('.story-row.enter-view').first().waitFor();
+    assert.equal(await row.locator('.story-line').evaluate(el => getComputedStyle(el).animationName), 'draw-divider');
+    const workflow = page.locator('.workflow-container');
+    if (height >= 760) {
+      await page.locator('.pin-spacer .workflow-container').waitFor();
+      await workflow.evaluate(el => {
+        const pin = el.parentElement;
+        scrollTo(0, scrollY + pin.getBoundingClientRect().bottom - innerHeight - 2);
+      });
+      await page.waitForFunction(() => {
+        const transform = getComputedStyle(document.querySelector('.parallax-static')).transform;
+        return new DOMMatrix(transform).m42 < 2;
+      });
+    } else {
+      assert.equal(await page.locator('.pin-spacer .workflow-container').count(), 0);
+      await workflow.scrollIntoViewIfNeeded();
+    }
+    const clearance = await workflow.evaluate(el =>
+      el.querySelector('.parallax-up').getBoundingClientRect().top -
+      el.querySelector('h2').getBoundingClientRect().bottom);
+    assert.ok(clearance >= 24, 'Workflow overlaps at height ' + height);
+    await page.close();
+  }
+});

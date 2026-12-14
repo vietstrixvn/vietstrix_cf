@@ -1,17 +1,17 @@
 'use client';
 
-import React, { useRef } from 'react';
+import { useMotionEnabled } from '@/contexts/motion.context';
+import React from 'react';
 import { Link } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { Arrows } from '@/assets';
-import { useCounterAnimation } from '@/hooks';
+import { countUp } from '@/hooks/useCounterAnimation';
+import { reveal } from '@/hooks/useMotion';
 import { Container } from '../wrappers/container';
 
 export default function PerformentSection() {
+  const motion = useMotionEnabled();
   const t = useTranslations('Page.Stats');
-
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const bottomRef = useRef<HTMLDivElement>(null);
 
   const statsData = React.useMemo(
     () => [
@@ -51,19 +51,8 @@ export default function PerformentSection() {
     [t]
   );
 
-  // Single hook call replaces: isClient state, createCounter callback, and the full useEffect
-  const containerRef = useCounterAnimation(
-    {
-      items: statsData.map((s) => ({ value: s.value })),
-      cardElements: cardRefs.current,
-      bottomElement: bottomRef.current,
-    },
-    [statsData]
-  );
-
   return (
     <section
-      ref={containerRef}
       className="relative bg-white text-slate-900 py-12 lg:py-20 px-6 md:px-12 lg:px-16 w-full border-t border-slate-100 overflow-x-hidden"
     >
       <Container width='max-w-8xl' className="relative z-10">
@@ -72,9 +61,7 @@ export default function PerformentSection() {
           {statsData.map((stat, index) => (
             <div
               key={index}
-              ref={(el) => {
-                cardRefs.current[index] = el;
-              }}
+              ref={reveal}
               className="col-span-12 md:col-span-6 lg:col-span-3 flex flex-col justify-start space-y-4"
             >
               <span className="text-sm font-bold tracking-wider text-main uppercase">
@@ -83,7 +70,7 @@ export default function PerformentSection() {
 
               <h3 className="text-2xl sm:text-3xl font-black text-neutral-900 tracking-tight leading-tight">
                 &ldquo;
-                <span className="counter-value font-mono">0</span>
+                <span ref={motion ? countUp : undefined} className="counter-value font-mono">{stat.value}</span>
                 {stat.suffix} {stat.label}&rdquo;
               </h3>
 
@@ -96,7 +83,7 @@ export default function PerformentSection() {
 
         {/* Bottom Section */}
         <div
-          ref={bottomRef}
+          ref={reveal}
           className="mt-20 pt-10 border-t border-neutral-100 flex flex-col sm:flex-row items-center justify-between gap-6"
         >
           <p className="text-neutral-600 font-medium text-lg sm:text-xl">

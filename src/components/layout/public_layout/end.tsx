@@ -2,13 +2,7 @@
 // Using component defaults.
 'use client'
 
-const RenderTarget = {
-    current: () => "preview",
-    canvas: "canvas",
-    export: "export",
-    thumbnail: "thumbnail",
-    preview: "preview",
-}
+import { useMotion } from "@/hooks/useMotion"
 import { useEffect, useRef } from "react"
 
 /**
@@ -24,8 +18,7 @@ import { useEffect, useRef } from "react"
  * @framerIntrinsicWidth 600
  * @framerIntrinsicHeight 400
  */
-export default function BlinkingSquares(props: any) {
-    props = { ...COMPONENT_DEFAULTS, ...props }
+export default function BlinkingSquares(props: Partial<typeof COMPONENT_DEFAULTS> & { style?: React.CSSProperties }) {
     const {
         gridSize,
         fillPercent,
@@ -41,10 +34,10 @@ export default function BlinkingSquares(props: any) {
         cursorRadius,
         cursorBoost,
         style,
-    } = props
+    } = { ...COMPONENT_DEFAULTS, ...props }
 
     const canvasRef = useRef<HTMLCanvasElement>(null)
-    const containerRef = useRef<HTMLDivElement>(null)
+    const { ref: containerRef, active } = useMotion(false, "0px")
     const rafRef = useRef<number | null>(null)
     const sizeRef = useRef({ w: 0, h: 0 })
     const cellsRef = useRef<
@@ -57,15 +50,6 @@ export default function BlinkingSquares(props: any) {
         y: -9999,
         active: false,
     })
-
-    // Freeze ONLY on true static renders (export / thumbnail). The Framer
-    // canvas and Preview run the live rAF loop so the squares blink while
-    // editing. Gating on useIsStaticRenderer() (true on canvas) is what
-    // previously froze it to a single frame.
-    const renderTarget = RenderTarget.current()
-    const isStaticRenderer =
-        renderTarget === RenderTarget.export ||
-        renderTarget === RenderTarget.thumbnail
 
     // Cell generation: stable per (gridSize, area). Different rate/phase per cell.
     function ensureCells(cols: number, rows: number) {
@@ -285,7 +269,7 @@ export default function BlinkingSquares(props: any) {
     useEffect(() => {
         const container = containerRef.current
         const canvas = canvasRef.current
-        if (!container || !canvas) return
+        if (!active || !container || !canvas) return
 
         const resize = (entry?: ResizeObserverEntry) => {
             const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1))
@@ -320,26 +304,31 @@ export default function BlinkingSquares(props: any) {
         const ro = new ResizeObserver((entries) => resize(entries[0]))
         ro.observe(container)
 
-        if (isStaticRenderer) {
-            // Single frame for canvas/export
-            draw(performance.now())
-        } else {
-            startRef.current = performance.now()
-            rafRef.current = requestAnimationFrame(loop)
-        }
+        // The sticky footer intersects the viewport even while covered by the page.
+        const boundary = document.getElementById("footer-boundary")
+        const observer = new IntersectionObserver(([entry]) => {
+            if (rafRef.current != null) cancelAnimationFrame(rafRef.current)
+            rafRef.current = null
+            if (entry.boundingClientRect.top <= window.innerHeight) {
+                startRef.current = performance.now()
+                rafRef.current = requestAnimationFrame(loop)
+            }
+        }, { rootMargin: "4000px 0px 0px" })
+        if (boundary) observer.observe(boundary)
 
         return () => {
+            observer.disconnect()
             ro.disconnect()
             if (rafRef.current != null) cancelAnimationFrame(rafRef.current)
             rafRef.current = null
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isStaticRenderer])
+    }, [active])
 
     // Pointer tracking (only when interaction is on, avoids unnecessary listeners)
     useEffect(() => {
         const el = containerRef.current
-        if (!el || !hasCursorInteraction) return
+        if (!active || !el || !hasCursorInteraction) return
 
         const onMove = (e: PointerEvent) => {
             const rect = el.getBoundingClientRect()
@@ -358,7 +347,7 @@ export default function BlinkingSquares(props: any) {
             el.removeEventListener("pointermove", onMove)
             el.removeEventListener("pointerleave", onLeave)
         }
-    }, [hasCursorInteraction])
+    }, [hasCursorInteraction, active, containerRef])
 
     return (
         <div

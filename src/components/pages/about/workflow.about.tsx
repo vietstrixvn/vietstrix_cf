@@ -1,7 +1,9 @@
 'use client';
 
+import { Link } from '@/i18n/navigation';
 import { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { reveal } from '@/hooks/useMotion';
+import { useMotionEnabled } from '@/contexts/motion.context';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FeaturesBadge } from '@/components/customs/badge.custom';
@@ -10,15 +12,17 @@ import { useTranslations } from 'next-intl';
 
 export function WorkflowSection() {
   const t = useTranslations('About');
+  const motion = useMotionEnabled();
   const sectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!motion) return;
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
-      mm.add('(min-width: 1024px)', () => {
+      mm.add('(min-width: 1024px) and (min-height: 760px)', () => {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -27,6 +31,7 @@ export function WorkflowSection() {
             pin: true,
             scrub: 1.5,
             anticipatePin: 1,
+            invalidateOnRefresh: true,
           },
         });
 
@@ -35,7 +40,13 @@ export function WorkflowSection() {
           '.parallax-up',
           { y: 550 },
           {
-            y: -140,
+            y: () => {
+              const grid = sectionRef.current?.querySelector('.workflow-steps');
+              const header = grid?.previousElementSibling;
+              if (!grid || !header) return 0;
+              const gap = grid.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+              return -Math.min(140, Math.max(0, gap - 32));
+            },
             ease: 'none',
           },
           0
@@ -55,7 +66,7 @@ export function WorkflowSection() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [motion]);
 
   const steps = [
     {
@@ -83,9 +94,9 @@ export function WorkflowSection() {
   return (
     <section
       ref={sectionRef}
-      className="workflow-container relative lg:h-screen flex flex-col justify-between py-16 px-4 text-center overflow-hidden bg-white"
+      className="workflow-container relative  flex flex-col justify-between py-16 px-4 text-center overflow-hidden bg-white"
     >
-      <Container width="max-w-8xl" className="w-full h-full flex flex-col justify-between">
+      <Container width="max-w-8xl" className="w-full flex-1 flex flex-col justify-between gap-8">
         {/* Header Block: 2 Columns */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full text-left items-end pt-4">
           <div className="lg:col-span-6">
@@ -102,7 +113,7 @@ export function WorkflowSection() {
         </div>
 
         {/* Step cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 w-full items-end pb-0">
+        <div ref={reveal} className="workflow-steps grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 w-full items-end pb-0">
           {steps.map((step, index) => {
             const isParallax = index === 0 || index === 2; // Steps 01 and 03
             return (
@@ -110,10 +121,8 @@ export function WorkflowSection() {
                 key={step.id}
                 className={isParallax ? 'parallax-up' : 'parallax-static'}
               >
-                <motion.div
-                  whileHover={{ scale: 1.05 }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  className="relative p-6 group border border-primary-200 lg:border-r-0 last:lg:border-r transition-colors duration-300 hover:bg-main h-[280px] sm:h-[300px] lg:h-[360px] cursor-pointer bg-white hover:z-10"
+                <div
+                  className="relative p-6 group border border-primary-200 lg:border-r-0 last:lg:border-r hover:scale-105 transition duration-300 hover:bg-main h-[280px] sm:h-[300px] lg:min-h-[360px] lg:h-auto bg-white hover:z-10"
                 >
                   <div className="text-left h-full flex flex-col justify-between">
                     <div>
@@ -144,7 +153,7 @@ export function WorkflowSection() {
                       </p>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               </div>
             );
           })}
@@ -152,9 +161,9 @@ export function WorkflowSection() {
 
         {/* CTA (Hidden on desktop to let cards align at the bottom, shown on mobile) */}
         <div className="w-full flex justify-center mt-12 lg:hidden">
-          <button className="bg-main hover:bg-primary-700 text-white text-xs font-medium tracking-widest uppercase px-7 py-3.5 transition-colors">
+          <Link href="/contact-us" prefetch={false} className="inline-flex bg-main hover:bg-primary-700 text-white text-xs font-medium tracking-widest uppercase px-7 py-3.5 transition-colors">
             {t('Workflow.button')} →
-          </button>
+          </Link>
         </div>
       </Container>
     </section>

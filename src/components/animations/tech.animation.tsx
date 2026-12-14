@@ -3,7 +3,7 @@
 
 import { motion, useAnimation } from 'framer-motion';
 import { useEffect } from 'react';
-import { useInView } from '@/hooks';
+import { useInView } from '@/hooks/useInView';
 
 // 1. Winning Pitch Decks (Sliding Presentation Effect)
 export function SystemCard({ isHovered }: { isHovered?: boolean }) {
@@ -215,13 +215,13 @@ export function UxUiCard({ isHovered }: { isHovered?: boolean }) {
 
           {/* Hero */}
           <motion.div
-            className="flex flex-col items-center gap-1 py-1"
+            className="flex flex-col items-center gap-1 py-1 mt-auto"
             initial={{ opacity: 0, y: 3 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
             transition={{ delay: isHovered ? 0.4 : 1.9, duration: 0.3 }}
           >
-            <div className="w-20 h-2 bg-white/80 " />
-            <div className="w-14 h-1.5 bg-white/40 " />
+            <div className="w-1/2 h-2 bg-white/80 " />
+            <div className="w-1/3 h-1.5 bg-white/40 " />
           </motion.div>
 
           {/* Buttons */}
@@ -237,7 +237,7 @@ export function UxUiCard({ isHovered }: { isHovered?: boolean }) {
 
           {/* Cards */}
           <motion.div
-            className="flex gap-1.5 px-1 mt-auto"
+            className="flex gap-1.5 px-1 mt-auto h-1/4"
             initial={{ opacity: 0, y: 3 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 3 }}
             transition={{ delay: isHovered ? 0.8 : 2.7, duration: 0.3 }}
@@ -245,7 +245,7 @@ export function UxUiCard({ isHovered }: { isHovered?: boolean }) {
             {[0, 1, 2].map((i) => (
               <div
                 key={i}
-                className="flex-1 h-8 border border-white/20 rounded-sm flex flex-col gap-1 p-1"
+                className="flex-1 border border-white/20 rounded-sm flex flex-col gap-1 p-1"
               >
                 <div className="w-full h-1 bg-white/30 " />
                 <div className="w-3/4 h-1 bg-white/15 " />
@@ -340,7 +340,7 @@ export function MvpCard({ isHovered }: { isHovered?: boolean }) {
 
           {/* 3 steps */}
           <div className="flex items-center justify-between px-1">
-            {steps.map((step, _i) => (
+            {steps.map((step) => (
               <motion.div
                 key={step.label}
                 className="flex flex-col items-center gap-1"
@@ -1013,7 +1013,7 @@ export function ContactFormCard({ isHovered }: { isHovered?: boolean }) {
             animate={{ opacity: 1 }}
             transition={{ delay: isHovered ? 1.8 : 4.2, duration: 0.3 }}
           >
-            <motion.button
+            <motion.span
               className=" text-[10px] font-bold px-3 py-1.5 rounded"
               initial={{
                 background: 'rgba(255,255,255,0.9)',
@@ -1035,18 +1035,9 @@ export function ContactFormCard({ isHovered }: { isHovered?: boolean }) {
               }}
             >
               Send →
-            </motion.button>
+            </motion.span>
           </motion.div>
 
-          {/* Success message */}
-          <motion.p
-            className="text-green-300 text-[10px]  text-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: isHovered ? 2.8 : 5.4, duration: 0.4 }}
-          >
-            Message sent ✓
-          </motion.p>
         </div>
       </motion.div>
     </motion.div>
@@ -1158,67 +1149,7 @@ export function DesktopLoader() {
   );
 }
 
-export function DesktopEmpty() {
-  return (
-    <div className="h-[250px] w-full p-8 mx-auto max-w-lg flex flex-col items-center justify-center relative overflow-hidden">
-      <div className="border-2 border-main  bg-transparent flex flex-col w-[90%] h-[75%]">
-        {/* Titlebar */}
-        <div className="h-7 border-b-2 border-main flex items-center px-2 gap-1 shrink-0">
-          <div className="w-1.5 h-1.5 bg-main " />
-          <div className="w-1.5 h-1.5 bg-main " />
-          <div className="w-1.5 h-1.5 bg-main " />
-          <span className="text-main/80 text-[9px]  ml-1">null.tsx</span>
-        </div>
-
-        {/* Screen — empty */}
-        <div className="flex-1 bg-main flex flex-col items-center justify-center gap-2">
-          {/* Icon: dashed box */}
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 20 20"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="opacity-30 text-primary-50"
-          >
-            <rect
-              x="2"
-              y="2"
-              width="16"
-              height="16"
-              rx="2"
-              stroke="white"
-              strokeWidth="1.5"
-              strokeDasharray="3 2"
-            />
-            <line
-              x1="10"
-              y1="7"
-              x2="10"
-              y2="13"
-              stroke="white"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-            <line
-              x1="7"
-              y1="10"
-              x2="13"
-              y2="10"
-              stroke="white"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-
-          <span className="text-primary-50 text-base  tracking-widest">
-            nothing here yet
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
+export { DesktopEmpty } from './desktop-empty';
 
 export function BlogCard({ isHovered }: { isHovered?: boolean }) {
   const controls = useAnimation();

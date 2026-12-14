@@ -1,6 +1,5 @@
-import { ScrollToTopButton } from '@/components';
+import { ScrollToTopButton } from '@/components/buttons/scroll.button';
 import { PublicLayout } from '@/components/layout/public_layout/layout';
-import { DelayedLoading } from '@/components/loading/delay';
 import { metadata as rootMetadata } from '@/constants/appInfos';
 import type { Metadata } from 'next';
 import React from 'react';
@@ -53,7 +52,6 @@ export default async function LayoutDefault({
 
   return (
     <>
-      <DelayedLoading duration={500} />
       <PublicLayout locale={locale}>
         <main className="relative min-h-screen">
           <div className="relative">{children}</div>

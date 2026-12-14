@@ -9,15 +9,10 @@ export function InteractiveClean() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [loading, setLoading] = useState(true);
-  const initedRef = useRef(false);
 
   useEffect(() => {
     // Only run on client-side
     if (typeof window === 'undefined') return;
-
-    // Prevent double init in React strict mode
-    if (initedRef.current) return;
-    initedRef.current = true;
 
     const container = containerRef.current;
     const canvas = canvasRef.current;
@@ -27,27 +22,6 @@ export function InteractiveClean() {
 
     // Additional check: ensure canvas is in DOM
     if (!canvas.isConnected) return;
-
-    // Check if WebGL is supported by the browser/device
-    const checkWebGL = () => {
-      try {
-        const tempCanvas = document.createElement('canvas');
-        return !!(
-          window.WebGLRenderingContext &&
-          (tempCanvas.getContext('webgl2') ||
-            tempCanvas.getContext('webgl') ||
-            tempCanvas.getContext('experimental-webgl'))
-        );
-      } catch (e) {
-        return false;
-      }
-    };
-
-    if (!checkWebGL()) {
-      console.warn('WebGL is not supported in this browser/device.');
-      setLoading(false);
-      return;
-    }
 
     // ─── Three.js Scene Setup ──────────────────────────────────────────────────
     const scene = new THREE.Scene();
@@ -66,7 +40,6 @@ export function InteractiveClean() {
 
     if (!gl) {
       console.error('Failed to create WebGL2 context');
-      setLoading(false);
       return;
     }
 
@@ -75,7 +48,6 @@ export function InteractiveClean() {
       gl.getParameter(gl.VERSION);
     } catch (e) {
       console.error('WebGL context is invalid:', e);
-      setLoading(false);
       return;
     }
 
@@ -89,20 +61,16 @@ export function InteractiveClean() {
       });
     } catch (error) {
       console.error('WebGLRenderer failed to initialize:', error);
-      setLoading(false);
       return;
     }
 
-    // Handle context lost/restore (critical for React 18 strict mode)
     const handleContextLost = (event: Event) => {
       event.preventDefault();
-      console.warn('WebGL context lost');
+      setLoading(true);
     };
-
     const handleContextRestored = () => {
-      console.log('WebGL context restored');
+      setLoading(false);
     };
-
     canvas.addEventListener('webglcontextlost', handleContextLost);
     canvas.addEventListener('webglcontextrestored', handleContextRestored);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); // Cap at 1.5 — saves ~44% fragment shaders vs DPR 2
@@ -146,9 +114,11 @@ export function InteractiveClean() {
     let logoModel: THREE.Object3D | null = null;
     let initialScale = 1;
 
+    let disposed = false;
     loader.load(
       '/3d/logo.glb',
       (gltf) => {
+        if (disposed) return;
         logoModel = gltf.scene;
 
         // Auto-center and fit the model perfectly inside the view box
@@ -203,29 +173,10 @@ export function InteractiveClean() {
           duration: 1.6,
           ease: 'elastic.out(1, 0.65)',
         });
-
-        // Register ScrollTrigger to rotate the logo based on scroll progress of the About section container
-        const scrollSection = container.closest('#about-us-section');
-        if (scrollSection) {
-          gsap.registerPlugin(ScrollTrigger);
-          gsap.fromTo(
-            logoGroup.rotation,
-            { y: 0 },
-            {
-              y: Math.PI * 4, // 2 full rotations
-              ease: 'none',
-              scrollTrigger: {
-                trigger: scrollSection,
-                start: 'top top',
-                end: 'bottom bottom',
-                scrub: true,
-              },
-            }
-          );
-        }
       },
       undefined,
       (error) => {
+        if (disposed) return;
         console.error('An error happened while loading 3D logo.glb:', error);
       }
     );
@@ -286,17 +237,19 @@ export function InteractiveClean() {
     window.addEventListener('resize', handleResize);
 
     // ─── Visibility-aware Animation Frame Loop ─────────────────────────────
-    let startTime = performance.now();
     let prevTime = performance.now();
     let accumulatedTime = 0;
     let animId: number;
     let isVisible = true;
     let frameCount = 0;
     let isUserScrolling = false;
+    let scrollAngle = 0;
+    let updateAngle = true;
     let scrollTimeout: ReturnType<typeof setTimeout>;
 
     // Detect scroll to enable frame-skipping (render every 2nd frame during scroll)
     const handleScroll = () => {
+      updateAngle = true;
       isUserScrolling = true;
       clearTimeout(scrollTimeout);
       scrollTimeout = setTimeout(() => { isUserScrolling = false; }, 150);
@@ -308,6 +261,7 @@ export function InteractiveClean() {
       ([entry]) => {
         isVisible = entry.isIntersecting;
         if (isVisible && !animId) {
+          updateAngle = true;
           prevTime = performance.now(); // reset to avoid time jumps
           tick();
         }
@@ -335,8 +289,13 @@ export function InteractiveClean() {
       accumulatedTime += delta;
 
       if (logoGroup) {
-        // Slow ambient self rotation on Y axis
-        logoGroup.rotation.y += 0.0065;
+        if (updateAngle) {
+          const bounds = container.getBoundingClientRect();
+          const progress = (window.innerHeight - bounds.top) / (window.innerHeight + bounds.height);
+          scrollAngle = (progress - 0.5) * Math.PI * 4;
+          updateAngle = false;
+        }
+        logoGroup.rotation.y = accumulatedTime * 0.58 + scrollAngle;
 
         // Interpolated smooth mouse parallax follow
         mouse.x += (mouse.targetX - mouse.x) * 0.085;
@@ -355,6 +314,7 @@ export function InteractiveClean() {
 
     // ─── Clean Up Resources ──────────────────────────────────────────────────
     return () => {
+      disposed = true;
       cancelAnimationFrame(animId);
       visibilityObserver.disconnect();
       window.removeEventListener('scroll', handleScroll);
@@ -390,23 +350,18 @@ export function InteractiveClean() {
         }
       });
 
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
       renderer.dispose();
-      renderer.forceContextLoss();
     };
   }, []);
-  
+
   return (
     <div
       ref={containerRef}
-      className="relative w-full aspect-4/5 md:aspect-square flex items-center justify-center cursor-grab active:cursor-grabbing overflow-hidden"
+      className="relative w-full aspect-square flex items-center justify-center cursor-grab active:cursor-grabbing overflow-hidden"
     >
-      <canvas ref={canvasRef} className="w-full h-full outline-none" />
-
-      {loading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-transparent z-10">
-          <div className="w-12 h-12 border-4 border-main border-t-transparent rounded-full animate-spin" />
-        </div>
-      )}
+      <canvas ref={canvasRef} data-ready={!loading} className="w-full h-full outline-none" />
     </div>
   );
 }

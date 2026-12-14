@@ -1,6 +1,6 @@
 'use client';
 
-import { ServiceCard } from '@/components/animations/tech.animation';
+import { Illustration } from '@/components/animations/illustration';
 import { FeaturesBadge } from '@/components/customs/badge.custom';
 import { Container } from '@/components/wrappers/container';
 import React, { useRef } from 'react';
@@ -41,7 +41,7 @@ export const ServiceHeroSetion = () => {
           </div>
           <div className="flex md:flex-1 justify-center mt-2 md:mt-0 w-full">
             <div className="w-full scale-90 sm:scale-100 origin-top">
-              <ServiceCard />
+              <Illustration name="ServiceCard" />
             </div>
           </div>
         </div>

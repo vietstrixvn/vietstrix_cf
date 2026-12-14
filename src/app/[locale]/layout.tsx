@@ -22,6 +22,7 @@ const inter = Inter({
   subsets: ['latin', 'vietnamese'],
   variable: '--font-inter',
   display: 'swap',
+  preload: false,
 });
 
 export default async function LocaleLayout({
@@ -38,6 +39,7 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className="mdl-js" style={{ colorScheme: 'light' }} suppressHydrationWarning>
       <head>
+        <link rel="preload" href="/font/Tektur-VariableFont_wdth,wght.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
         <meta property="fb:app_id" content="939394498693137" />
         <link rel="preconnect" href="https://hcm03.vstorage.vngcloud.vn" />
         <link rel="dns-prefetch" href="https://hcm03.vstorage.vngcloud.vn" />
@@ -66,7 +68,7 @@ export default async function LocaleLayout({
         {/* Google Tag Manager - Single Source of Truth */}
         <Script
           id="gtm-script"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `
               (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, RefObject } from 'react';
+import { useMotionEnabled } from '@/contexts/motion.context';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -69,16 +70,17 @@ export function useScrollPin<T extends HTMLElement = HTMLDivElement>(
     fastScrollEnd = true,
   } = options;
 
+  const motion = useMotionEnabled();
   const ref = useRef<T | null>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !ref.current) return;
+    if (!motion || !ref.current) return;
 
     gsap.registerPlugin(ScrollTrigger);
 
     const mm = gsap.matchMedia();
 
-    mm.add(`(min-width: ${minWidth}px)`, () => {
+    mm.add(`(min-width: ${minWidth}px) and (min-height: 540px)`, () => {
       const el = ref.current;
       if (!el) return;
 
@@ -106,7 +108,7 @@ export function useScrollPin<T extends HTMLElement = HTMLDivElement>(
     return () => {
       mm.revert();
     };
-  }, [end, start, scrub, pinSpacing, onProgress, minWidth, anticipatePin, fastScrollEnd]);
+  }, [motion, end, start, scrub, pinSpacing, onProgress, minWidth, anticipatePin, fastScrollEnd]);
 
   return ref;
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { Link } from '@/i18n/navigation';
 import React from 'react';
 import { Container } from '@/components/wrappers/container';
 import { FeaturesBadge } from '@/components/customs/badge.custom';
@@ -43,9 +44,9 @@ export const OurStrengthCard = () => {
             </p>
           </div>
           <div className="">
-            <button className="mt-8 bg-main hover:bg-primary-700 text-white font-mono text-xs font-medium tracking-widest uppercase px-7 py-3.5 transition-colors">
+            <Link href="/contact-us" prefetch={false} className="inline-flex mt-8 bg-main hover:bg-primary-700 text-white font-mono text-xs font-medium tracking-widest uppercase px-7 py-3.5 transition-colors">
               {t('OurStrength.button')}→
-            </button>
+            </Link>
           </div>
         </div>
         <div className="flex flex-col gap-8  mt-6">

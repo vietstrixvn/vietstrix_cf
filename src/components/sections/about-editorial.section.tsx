@@ -1,10 +1,10 @@
 'use client';
 
-import { useRef } from 'react';
-import { motion } from 'framer-motion';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
-import { useGsapTimeline } from '@/hooks';
+import { useInView } from '@/hooks/useInView';
+import { useMotionEnabled } from '@/contexts/motion.context';
+import { reveal } from '@/hooks/useMotion';
 
 const InteractiveClean = dynamic(
   () => import('../customs/interactive-clean.custom').then((mod) => mod.InteractiveClean),
@@ -12,35 +12,17 @@ const InteractiveClean = dynamic(
 );
 
 export default function AboutEditorialSection() {
-  const locale = useLocale();
+  const { ref, isInView } = useInView(0, '350px');
+  const motion = useMotionEnabled();
   const t = useTranslations('Page');
 
   const problemText = t('Hero.description');
   const solutionText = t('Solution.text');
 
-  // Refs for the two animated elements
-  const problemRef = useRef<HTMLParagraphElement>(null);
-  const solutionRef = useRef<HTMLDivElement>(null);
-
-  // useGsapTimeline handles registerPlugin + context + cleanup
-  // Re-runs when locale changes (text content swaps)
-  const sectionRef = useGsapTimeline<HTMLElement>(
-    (tl) => {
-      // Set initial invisible state before playing
-      tl.set(problemRef.current, { opacity: 0, y: 30 })
-        .set(solutionRef.current, { opacity: 0, y: 40 })
-        .to(problemRef.current, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' })
-        .to(solutionRef.current, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.4');
-    },
-    { start: 'top 75%', end: 'bottom 25%', toggleActions: 'play none none reverse' },
-    [locale, problemText, solutionText]
-  );
-
   return (
     <section
-      ref={sectionRef}
       id="about"
-      className="relative bg-white h-full flex items-center py-10 md:py-14 lg:py-20 about-grid-content overflow-hidden"
+      className="relative bg-white min-h-[75svh] flex items-center py-10 md:py-14 lg:py-20 about-grid-content overflow-hidden"
     >
       {/* Main Container */}
       <div className="relative w-full mx-auto px-4 sm:px-6 md:px-12">
@@ -76,7 +58,7 @@ export default function AboutEditorialSection() {
                   </div>
                   <div className="flex-1">
                     <p
-                      ref={problemRef}
+                      ref={reveal}
                       className="text-sm sm:text-base md:text-lg leading-relaxed text-slate-600"
                     >
                       {problemText}
@@ -86,7 +68,7 @@ export default function AboutEditorialSection() {
 
                 {/* Solution Text */}
                 <div
-                  ref={solutionRef}
+                  ref={reveal} style={{ animationDelay: '400ms', animationDuration: '800ms' }}
                   className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold uppercase leading-[1.3] tracking-tight text-main"
                 >
                   {solutionText}
@@ -141,17 +123,12 @@ export default function AboutEditorialSection() {
             </div>
           </div>
 
-          {/* Right Column: 3D Logo — only on desktop to avoid mobile perf hit */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, ease: 'easeOut' }}
-            viewport={{ once: true }}
-            className="hidden lg:block lg:col-span-4 relative w-full aspect-square max-w-sm mx-auto lg:mx-0"
+          {/* Right Column: Interactive 3D logo */}
+          <div ref={ref} className="brand-model order-first lg:order-last lg:col-span-4 relative w-full aspect-square max-w-64 sm:max-w-sm mx-auto lg:mx-0"
             style={{ touchAction: 'pan-y' }}
           >
-            <InteractiveClean />
-          </motion.div>
+            {isInView && motion && <InteractiveClean />}
+          </div>
         </div>
       </div>
     </section>

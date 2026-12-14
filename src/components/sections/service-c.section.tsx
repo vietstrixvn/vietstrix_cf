@@ -3,16 +3,9 @@
 import { useState, useRef, useCallback } from 'react';
 import { Container } from '../wrappers/container';
 import { useTranslations } from 'next-intl';
-import { useScrollPin } from '@/hooks';
-
-import {
-  SystemCard,
-  UxUiCard,
-  DevelopmentCard,
-  MvpCard,
-  RedesignCard,
-  AiToCodeCard,
-} from '../animations/tech.animation';
+import { useScrollPin } from '@/hooks/useScrollPin';
+import { reveal } from '@/hooks/useMotion';
+import { Illustration } from '../animations/illustration';
 import { SectionTag } from '../customs/section-tag.custom';
 
 export default function ServicesAnimationSection() {
@@ -41,37 +34,37 @@ export default function ServicesAnimationSection() {
       id: 1,
       title: 'End-to-End Web Development',
       description: `${t('Services.step.q1')}`,
-      renderCard: (isActive: boolean) => <DevelopmentCard isHovered={isActive} />,
+      card: 'DevelopmentCard' as const,
     },
     {
       id: 2,
       title: 'AI Design to Real Website',
       description: `${t('Services.step.q2')}`,
-      renderCard: (isActive: boolean) => <AiToCodeCard isHovered={isActive} />,
+      card: 'AiToCodeCard' as const,
     },
     {
       id: 3,
       title: 'Product Design & UI/UX',
       description: `${t('Services.step.q3')}`,
-      renderCard: (isActive: boolean) => <UxUiCard isHovered={isActive} />,
+      card: 'UxUiCard' as const,
     },
     {
       id: 4,
       title: 'Web Systems & Optimization',
       description: `${t('Services.step.q4')}`,
-      renderCard: (isActive: boolean) => <SystemCard isHovered={isActive} />,
+      card: 'SystemCard' as const,
     },
     {
       id: 5,
       title: 'MVP Development for Startups',
       description: `${t('Services.step.q5')}`,
-      renderCard: (isActive: boolean) => <MvpCard isHovered={isActive} />,
+      card: 'MvpCard' as const,
     },
     {
       id: 6,
       title: 'Website Redesign & Revamp',
       description: `${t('Services.step.q6')}`,
-      renderCard: (isActive: boolean) => <RedesignCard isHovered={isActive} />,
+      card: 'RedesignCard' as const,
     },
   ];
 
@@ -95,10 +88,11 @@ export default function ServicesAnimationSection() {
         </div>
 
         {/* Mobile/Tablet Fallback Layout (Hidden on Desktop) */}
-        <div className="lg:hidden flex flex-col gap-8 w-full">
+        <div className="service-list lg:hidden flex flex-col gap-8 w-full">
           {services.map((service, index) => (
             <div
               key={service.id}
+              ref={reveal}
               className="relative flex flex-col overflow-hidden border border-primary-200 bg-white p-6 shadow-md"
             >
               {/* 4 dấu + góc */}
@@ -108,11 +102,10 @@ export default function ServicesAnimationSection() {
               <span className="absolute bottom-2 right-2 text-primary-200 text-xs z-20 pointer-events-none">+</span>
 
               {/* Visual Card */}
-              <div className="relative h-56 w-full flex-shrink-0 flex items-center justify-center bg-transparent mb-6 overflow-hidden">
-                <div className="w-full h-full flex items-center justify-center p-4
-                  [&>div]:!w-full [&>div]:!h-full [&>div]:!max-w-none [&>div]:!p-0 [&>div]:flex [&>div]:items-center [&>div]:justify-center"
+              <div className="service-art relative h-56 w-full flex-shrink-0 flex items-center justify-center bg-transparent mb-6 overflow-hidden">
+                <div className="w-full h-full px-4"
                 >
-                  {service.renderCard(true)}
+                  <Illustration name={service.card} />
                 </div>
               </div>
               {/* Text Content */}
@@ -135,7 +128,7 @@ export default function ServicesAnimationSection() {
       {/* Desktop Interactive Layout (Hidden on Mobile/Tablet) */}
       <div
         ref={pinRef}
-        className="hidden lg:flex w-full h-screen items-center justify-center overflow-hidden"
+        className="service-stack hidden lg:flex w-full h-screen items-center justify-center overflow-hidden"
       >
         <Container width="max-w-8xl" className="mx-auto w-full">
           <div className="grid grid-cols-2 gap-16 items-center min-h-[480px]">
@@ -159,7 +152,7 @@ export default function ServicesAnimationSection() {
                 {services.map((service, index) => (
                   <div
                     key={service.id}
-                    className={`absolute inset-0 flex flex-col justify-center transition-all duration-500 ease-out will-change-[transform,opacity] ${activeIndex === index
+                    className={`absolute inset-0 flex flex-col justify-center transition-all duration-500 ease-out ${activeIndex === index
                       ? 'opacity-100 translate-y-0 pointer-events-auto'
                       : activeIndex > index
                         ? 'opacity-0 -translate-y-12 pointer-events-none'
@@ -203,12 +196,11 @@ export default function ServicesAnimationSection() {
                   return (
                     <div
                       key={service.id}
-                      className={`absolute inset-0 flex items-center justify-center p-6 transition-all duration-500 ease-out will-change-[transform,opacity] ${stackStyle}`}
+                      className={`absolute inset-0 flex items-center justify-center p-6 transition-all duration-500 ease-out ${stackStyle}`}
                     >
-                      <div className="w-full h-full flex items-center justify-center scale-105
-                        [&>div]:!w-full [&>div]:!h-full [&>div]:!max-w-none [&>div]:!p-0 [&>div]:flex [&>div]:items-center [&>div]:justify-center"
+                      <div className="w-full h-full scale-105"
                       >
-                        {service.renderCard(isCurrent)}
+                        {isCurrent && <Illustration name={service.card} />}
                       </div>
                     </div>
                   );

@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { updateGoogleConsent } from '@/utils/analytics';
 import { useTranslations } from 'next-intl';
-import { motion, AnimatePresence } from 'framer-motion';
 
 const CONSENT_KEY = 'vietstrix_cookie_consent';
 
@@ -19,43 +19,6 @@ function setConsent(status: 'accepted' | 'declined') {
   localStorage.setItem(CONSENT_KEY, status);
 }
 
-/**
- * Activate Google Analytics & GTM after user accepts cookies.
- * Grants consent to `gtag` / DataLayer so GA4 & GTM respect the signal.
- */
-function activateAnalytics() {
-  if (typeof window !== 'undefined') {
-    window.dataLayer = window.dataLayer || [];
-    function gtag(..._args: unknown[]) {
-      window.dataLayer.push(arguments);
-    }
-    gtag('consent', 'update', {
-      analytics_storage: 'granted',
-      ad_storage: 'granted',
-      ad_user_data: 'granted',
-      ad_personalization: 'granted',
-    });
-  }
-}
-
-/**
- * Deactivate Analytics tracking when user declines or revokes cookies.
- */
-function deactivateAnalytics() {
-  if (typeof window !== 'undefined') {
-    window.dataLayer = window.dataLayer || [];
-    function gtag(..._args: unknown[]) {
-      window.dataLayer.push(arguments);
-    }
-    gtag('consent', 'update', {
-      analytics_storage: 'denied',
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-    });
-  }
-}
-
 export default function CookieConsent() {
   const t = useTranslations('Cookie');
   const [visible, setVisible] = useState(false);
@@ -68,25 +31,21 @@ export default function CookieConsent() {
       const timer = setTimeout(() => setVisible(true), 1200);
       return () => clearTimeout(timer);
     }
-    setHasDecision(true);
-    // If already accepted, make sure analytics are active
-    if (consent === 'accepted') {
-      activateAnalytics();
-    } else {
-      deactivateAnalytics();
-    }
+    updateGoogleConsent(consent === 'accepted' ? 'granted' : 'denied');
+    const frame = requestAnimationFrame(() => setHasDecision(true));
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   const handleAccept = useCallback(() => {
     setConsent('accepted');
-    activateAnalytics();
+    updateGoogleConsent('granted');
     setVisible(false);
     setHasDecision(true);
   }, []);
 
   const handleDecline = useCallback(() => {
     setConsent('declined');
-    deactivateAnalytics();
+    updateGoogleConsent('denied');
     setVisible(false);
     setHasDecision(true);
   }, []);
@@ -97,109 +56,97 @@ export default function CookieConsent() {
 
   return (
     <>
-      <AnimatePresence>
-        {visible && (
-          <motion.div
-            id="cookie-consent-banner"
-            role="dialog"
-            aria-label="Cookie consent"
-            initial={{ y: 120, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 120, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-            className="cookie-consent"
-          >
-            <div>
-              {/* Decorative glow */}
-              <div className="cookie-consent__glow" aria-hidden="true" />
+      {visible && (
+        <div
+          id="cookie-consent-banner"
+          role="dialog"
+          aria-label="Cookie consent"
+          className="cookie-consent enter-view"
+        >
+          <div>
+            {/* Decorative glow */}
+            <div className="cookie-consent__glow" aria-hidden="true" />
 
-              <div className="cookie-consent__inner">
-                {/* Icon + Text row */}
-                <div className="cookie-consent__row">
-                  <div className="cookie-consent__icon" aria-hidden="true">
-                    <svg
-                      width="28"
-                      height="28"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
-                      <path d="M8.5 8.5v.01" />
-                      <path d="M16 15.5v.01" />
-                      <path d="M12 12v.01" />
-                      <path d="M11 17v.01" />
-                      <path d="M7 14v.01" />
-                    </svg>
-                  </div>
-
-                  <div className="cookie-consent__text">
-                    <p className="cookie-consent__title">{t('title')}</p>
-                    <p className="cookie-consent__desc">{t('description')}</p>
-                  </div>
+            <div className="cookie-consent__inner">
+              {/* Icon + Text row */}
+              <div className="cookie-consent__row">
+                <div className="cookie-consent__icon" aria-hidden="true">
+                  <svg
+                    width="28"
+                    height="28"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
+                    <path d="M8.5 8.5v.01" />
+                    <path d="M16 15.5v.01" />
+                    <path d="M12 12v.01" />
+                    <path d="M11 17v.01" />
+                    <path d="M7 14v.01" />
+                  </svg>
                 </div>
 
-                {/* Actions */}
-                <div className="cookie-consent__actions">
-                  <button
-                    id="cookie-decline-btn"
-                    type="button"
-                    onClick={handleDecline}
-                    className="cookie-consent__btn cookie-consent__btn--decline"
-                  >
-                    {t('decline')}
-                  </button>
-                  <button
-                    id="cookie-accept-btn"
-                    type="button"
-                    onClick={handleAccept}
-                    className="cookie-consent__btn cookie-consent__btn--accept"
-                  >
-                    {t('accept')}
-                  </button>
+                <div className="cookie-consent__text">
+                  <p className="cookie-consent__title">{t('title')}</p>
+                  <p className="cookie-consent__desc">{t('description')}</p>
                 </div>
               </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
-      <AnimatePresence>
-        {!visible && hasDecision && (
-          <motion.button
-            id="cookie-consent-trigger"
-            aria-label="Cookie preferences"
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-            onClick={handleOpenPreferences}
-            className="cookie-consent__trigger"
-            title="Cookie Preferences"
+              {/* Actions */}
+              <div className="cookie-consent__actions">
+                <button
+                  id="cookie-decline-btn"
+                  type="button"
+                  onClick={handleDecline}
+                  className="cookie-consent__btn cookie-consent__btn--decline"
+                >
+                  {t('decline')}
+                </button>
+                <button
+                  id="cookie-accept-btn"
+                  type="button"
+                  onClick={handleAccept}
+                  className="cookie-consent__btn cookie-consent__btn--accept"
+                >
+                  {t('accept')}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!visible && hasDecision && (
+        <button
+          id="cookie-consent-trigger"
+          aria-label="Cookie preferences"
+          onClick={handleOpenPreferences}
+          className="cookie-consent__trigger enter-view"
+          title="Cookie Preferences"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
-              <path d="M8.5 8.5v.01" />
-              <path d="M16 15.5v.01" />
-              <path d="M12 12v.01" />
-              <path d="M11 17v.01" />
-              <path d="M7 14v.01" />
-            </svg>
-          </motion.button>
-        )}
-      </AnimatePresence>
+            <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
+            <path d="M8.5 8.5v.01" />
+            <path d="M16 15.5v.01" />
+            <path d="M12 12v.01" />
+            <path d="M11 17v.01" />
+            <path d="M7 14v.01" />
+          </svg>
+        </button>
+      )}
     </>
   );
 }

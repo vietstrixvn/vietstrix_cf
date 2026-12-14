@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
-import { CustomImage } from '@/components';
+import { CustomImage } from '@/components/media/image.component';
 import { PostResponse } from '@/types/portfolio';
-import { formatSmartDate } from '@/utils';
+import { formatSmartDate } from '@/utils/helpers/formatTime.helper';
 import { Link } from '@/i18n/navigation';
 
 export const PostCard = memo(({ item }: { item: PostResponse }) => {

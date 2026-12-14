@@ -1,7 +1,7 @@
 'use client';
 
 import { WelcomeBannerProps } from '@/types';
-import { CustomImage } from '@/components';
+import { CustomImage } from '@/components/media/image.component';
 
 export const NotiPostNull = ({
   message = 'There are currently no articles. Please check back later.',

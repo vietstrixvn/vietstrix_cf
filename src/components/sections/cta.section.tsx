@@ -1,5 +1,7 @@
 'use client';
 
+import { Link } from '@/i18n/navigation';
+import { reveal } from '@/hooks/useMotion';
 import { Button } from '@/components/ui/button';
 import { useTranslations } from 'next-intl';
 
@@ -7,7 +9,7 @@ export default function CTASection() {
   const t = useTranslations('Page');
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-r from-primary-100 via-primary-50 to-primary-100">
+    <section ref={reveal} className="relative overflow-hidden bg-gradient-to-r from-primary-100 via-primary-50 to-primary-100">
       {/* Geometric gradient shapes */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/4 -left-32 w-96 h-96 bg-gradient-to-br from-primary-300 to-transparent  opacity-70 blur-xl animate-float-slow" />
@@ -83,8 +85,8 @@ export default function CTASection() {
           <p className="text-gray-700 lg:text-right mb-6 max-w-xs text-sm leading-relaxed">
             {t('CTA.description')}
           </p>
-          <Button className="bg-main hover:bg-primary-800 text-white px-8 py-6 text-base font-medium">
-            {t('CTA.button')}
+          <Button asChild className="bg-main hover:bg-primary-800 text-white px-8 py-6 text-base font-medium">
+            <Link href="/contact-us" prefetch={false}>{t('CTA.button')}</Link>
           </Button>
         </div>
       </div>

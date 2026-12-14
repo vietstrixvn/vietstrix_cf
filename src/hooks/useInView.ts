@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export function useInView(threshold = 0.3) {
+export function useInView(threshold = 0.3, rootMargin = '0px', once = true) {
   const [isInView, setIsInView] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -8,14 +8,17 @@ export function useInView(threshold = 0.3) {
     const el = ref.current;
     if (!el) return;
 
+    if (!window.IntersectionObserver) {
+      const timer = setTimeout(() => setIsInView(true), 0);
+      return () => clearTimeout(timer);
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-          observer.disconnect(); // once visible, stop observing
-        }
+        setIsInView(entry.isIntersecting);
+        if (once && entry.isIntersecting) observer.disconnect();
       },
-      { threshold }
+      { threshold, rootMargin }
     );
 
     observer.observe(el);
@@ -23,7 +26,7 @@ export function useInView(threshold = 0.3) {
     return () => {
       observer.disconnect();
     };
-  }, [threshold]);
+  }, [threshold, rootMargin, once]);
 
   return { ref, isInView };
 }

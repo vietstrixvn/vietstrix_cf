@@ -5,9 +5,9 @@ import { CreateContactDTO, CreateContactSchema } from '@/types/portfolio';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AnimatePresence, motion, useInView } from 'framer-motion';
 import { Facebook, Github, Linkedin, Mail } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, Input, Label, Textarea } from '../ui';
@@ -16,6 +16,8 @@ import { SectionTag } from '../customs/section-tag.custom';
 import { logError } from '@/utils';
 import { useCreateContact } from '@/hooks/contact/useContact';
 import ReCAPTCHA from 'react-google-recaptcha';
+
+const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY?.trim();
 
 export interface CreateContactItem {
   name: string;
@@ -67,8 +69,7 @@ export function Monitor() {
 }
 
 export function Contact() {
-  const formRef = useRef<HTMLFormElement | null>(null);
-  const [isLoading] = useState(false);
+  const vi = useLocale() === 'vi';
   const recaptchaRef = useRef<ReCAPTCHA>(null);
   const form = useForm<Omit<CreateContactDTO, 'captcha_token'>>({
     resolver: zodResolver(CreateContactSchema.omit({ captcha_token: true })),
@@ -81,11 +82,13 @@ export function Contact() {
   });
 
   const containerRef = useRef(null);
-  const isInView = useInView(containerRef, { once: true, amount: 0.4 });
+  const isInView = useInView(containerRef, { once: true, amount: 0.1 });
   const addContactMutation = useCreateContact();
+  const isLoading = addContactMutation.isPending;
 
   const onSubmit = async (data: Omit<CreateContactDTO, 'captcha_token'>) => {
     try {
+      if (!siteKey) return;
       const recaptchaToken = recaptchaRef.current?.getValue();
 
       // Nếu chưa tích captcha thì chặn lại và thông báo
@@ -111,16 +114,17 @@ export function Contact() {
 
       form.reset();
       recaptchaRef.current?.reset();
-    } catch (error: any) {
+    } catch (error) {
       logError('Error creating contact:', error);
-      toast.error(error.message || 'Lỗi khi gửi thông tin liên hệ');
+      toast.error(error instanceof Error ? error.message : 'Lỗi khi gửi thông tin liên hệ');
     }
   };
 
   return (
     <div
+      id="contact-form"
       ref={containerRef}
-      className="relative w-full max-w-[600px] min-h-[600px]"
+      className="scroll-mt-28 relative w-full max-w-[600px] min-h-[600px]"
     >
       <AnimatePresence>
         {!isInView && (
@@ -157,9 +161,8 @@ export function Contact() {
               </CardHeader>
               <CardContent>
                 <form
-                  onSubmit={form.handleSubmit(onSubmit)}
+                  onSubmit={event => form.handleSubmit(onSubmit)(event)}
                   className="space-y-6"
-                  ref={formRef}
                 >
                   {(
                     ['full_name', 'email', 'phone_number', 'message'] as const
@@ -172,12 +175,12 @@ export function Contact() {
                       className="space-y-2"
                     >
                       <Label htmlFor={field}>
-                        {field.replace('_', ' ').toUpperCase()} *
+                        {vi ? { full_name: 'Họ tên', email: 'Email', phone_number: 'Số điện thoại', message: 'Tin nhắn' }[field] : field.replace('_', ' ').toUpperCase()} *
                       </Label>
                       {field === 'message' ? (
                         <Textarea
                           id="message"
-                          placeholder="Message"
+                          placeholder={vi ? 'Tin nhắn' : 'Message'}
                           {...form.register('message')}
                           required
                           className="min-h-[100px] border-muted-foreground/25 transition-all duration-200 focus:scale-[1.02]"
@@ -199,10 +202,16 @@ export function Contact() {
                     transition={{ delay: 0.6 }} // Cho mượt theo sequence animation của bạn
                     className="flex justify-center py-2"
                   >
-                    <ReCAPTCHA
-                      ref={recaptchaRef}
-                      sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || ''}
-                    />
+                    {siteKey ? (
+                      <ReCAPTCHA ref={recaptchaRef} sitekey={siteKey} />
+                    ) : (
+                      <p className="w-full text-sm text-slate-700">
+                        {vi ? 'Chưa thể gửi qua biểu mẫu. Vui lòng gửi email đến ' : 'Form submission is unavailable. Please email '}
+                        <a className="font-bold text-main underline" href="mailto:contact@vietstrix.com">
+                          contact@vietstrix.com
+                        </a>
+                      </p>
+                    )}
                   </motion.div>
                   <motion.div
                     initial={{ y: 20, opacity: 0 }}
@@ -216,10 +225,10 @@ export function Contact() {
                     >
                       <Button
                         type="submit"
-                        disabled={isLoading}
+                        disabled={!siteKey || isLoading}
                         className="bg-[#0A2756] hover:bg-[#0A2756]/90"
                       >
-                        {isLoading ? 'Sending...' : 'SEND A MESSAGE'}
+                        {isLoading ? (vi ? 'Đang gửi…' : 'Sending…') : (vi ? 'GỬI TIN NHẮN' : 'SEND A MESSAGE')}
                       </Button>
                     </motion.div>
                   </motion.div>
@@ -235,7 +244,7 @@ export function Contact() {
 
 export function ContactForm() {
   const sectionRef = useRef(null);
-  const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
+  const isInView = useInView(sectionRef, { once: true, amount: 'some' });
 
   // Animation for letter-by-letter text reveal
   const headingText = "Need Any help? We're Here For You.";

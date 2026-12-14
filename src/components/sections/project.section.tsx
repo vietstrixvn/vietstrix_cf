@@ -1,15 +1,18 @@
 'use client';
 
-import { motion, useInView } from 'framer-motion';
+import { reveal } from '@/hooks/useMotion';
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
-import { useRef, useState, useCallback, memo } from 'react';
+import { useState, useCallback, memo } from 'react';
 import { PostResponse } from '@/types/portfolio';
-import { DesktopEmpty, DesktopLoader } from '../animations/tech.animation';
+import { DesktopEmpty } from '@/components/animations/desktop-empty';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { SectionTag } from '../customs/section-tag.custom';
-import { truncateHtmlToText } from '@/utils';
+import { truncateHtmlToText } from '@/utils/helpers/truncate_text.helper';
 import { Container } from '../wrappers/container';
+
+const DesktopLoader = dynamic(() => import('@/components/animations/tech.animation').then(mod => mod.DesktopLoader));
 
 export default function ProjectsSection({
   projects = [],
@@ -18,7 +21,6 @@ export default function ProjectsSection({
   projects?: PostResponse[];
   isLoading?: boolean;
 }) {
-  const dynamicHeight = projects.length <= 2 ? 825 : 1650;
   const t = useTranslations('Page');
 
   const renderContent = () => {
@@ -39,9 +41,9 @@ export default function ProjectsSection({
     }
 
     return (
-      <div className="relative">
+      <div className="grid md:grid-cols-2 gap-6">
         {/* Left column */}
-        <div className="md:w-1/2 md:absolute md:left-0 md:top-0 md:pr-6 space-y-16">
+        <div className="space-y-16">
           {projects
             .filter((_, i) => i % 2 === 0)
             .map((study, index) => (
@@ -50,7 +52,7 @@ export default function ProjectsSection({
         </div>
 
         {/* Right column - starts lower */}
-        <div className="md:w-1/2 md:absolute md:right-0 md:top-[10%] md:pl-6 space-y-16">
+        <div className="md:pt-24 space-y-16">
           {projects
             .filter((_, i) => i % 2 === 1)
             .map((study, index) => (
@@ -62,17 +64,13 @@ export default function ProjectsSection({
             ))}
         </div>
 
-        <div
-          className="hidden md:block"
-          style={{ height: `${dynamicHeight}px` }}
-        />
       </div>
     );
   };
 
   return (
     <Container width='max-w-8xl' className="py-4 md:py-8 lg:py-12 bg-white">
-      <section id="mentions-section">
+      <section>
         <div className="mb-12">
           <SectionTag title="Our experience" />
           <div className="mb-12 flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
@@ -108,8 +106,6 @@ interface CaseStudyCardProps {
 
 // Memoize card để tránh re-render không cần thiết
 const CaseStudyCard = memo(function CaseStudyCard({ study, index }: CaseStudyCardProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, amount: 0.2 });
   const [isHovering, setIsHovering] = useState(false);
 
   const imageUrl = study.images?.[0]?.url || '/placeholder.svg';
@@ -120,12 +116,10 @@ const CaseStudyCard = memo(function CaseStudyCard({ study, index }: CaseStudyCar
   const handleMouseLeave = useCallback(() => setIsHovering(false), []);
 
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 50 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-      transition={{ duration: 0.6, delay: index * 0.1 }}
-      className="mb-2 md:mb-0 cursor-pointer"
+    <div
+      ref={reveal}
+      style={{ animationDelay: (index % 2) * 80 + 'ms' }}
+      className="project-entry mb-2 md:mb-0 cursor-pointer"
     >
       <Link
         href={{ pathname: '/projects/[slug]', params: { slug: study.slug } }}
@@ -147,14 +141,11 @@ const CaseStudyCard = memo(function CaseStudyCard({ study, index }: CaseStudyCar
 
             {/* Simplified tooltip - center position */}
             {isHovering && (
-              <motion.div
+              <div
                 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center bg-main bg-opacity-60 text-white px-4 py-2  text-sm font-medium z-10 pointer-events-none whitespace-nowrap"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.15 }}
               >
                 Read more
-              </motion.div>
+              </div>
             )}
 
             <div className="absolute inset-0 bg-black/30 bg-opacity-30 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -178,6 +169,6 @@ const CaseStudyCard = memo(function CaseStudyCard({ study, index }: CaseStudyCar
           )}
         </div>
       </Link>
-    </motion.div>
+    </div>
   );
 });

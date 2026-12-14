@@ -4,7 +4,6 @@ import { MentionResponse } from '@/types/portfolio/post/responses';
 import Link from 'next/link';
 import { useEffect, useRef, useState, useCallback, memo } from 'react';
 import { SectionTag } from '../customs/section-tag.custom';
-import { LoadingSpin } from '../loading';
 import { NotiPostNull } from '../loading/null_custom';
 import { CustomImage } from '../media/image.component';
 import { useTranslations } from 'next-intl';
@@ -16,7 +15,6 @@ interface PartnersClientProps {
 }
 
 export default function PartnersClient({ mentions }: PartnersClientProps) {
-  const [isLoading, setIsLoading] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -72,13 +70,6 @@ export default function PartnersClient({ mentions }: PartnersClientProps) {
       }
     };
   }, []);
-
-  useEffect(() => {
-    if (mentions) {
-      const timer = setTimeout(() => setIsLoading(false), 500);
-      return () => clearTimeout(timer);
-    }
-  }, [mentions]);
 
   // Consolidated video event handlers
   useEffect(() => {
@@ -235,11 +226,7 @@ export default function PartnersClient({ mentions }: PartnersClientProps) {
           </div>
         </div>
 
-        {isLoading ? (
-          <div className="flex justify-center py-20">
-            <LoadingSpin />
-          </div>
-        ) : mentions.length === 0 ? (
+        {mentions.length === 0 ? (
           <div className="container-custom">
             <NotiPostNull />
           </div>
