@@ -17,6 +17,10 @@ export const routing = defineRouting({
       en: '/services',
       vi: '/dich-vu',
     },
+    '/services/custom-website-design': {
+      en: '/services/custom-website-design',
+      vi: '/dich-vu/thiet-ke-website-theo-yeu-cau',
+    },
     '/projects': {
       en: '/projects',
       vi: '/du-an',

@@ -1,3 +1,4 @@
+import type { PortfolioSEO } from '@/utils/portfolio-seo';
 /**
  * Portfolio Tag Module Type Definitions
  *
@@ -14,6 +15,8 @@ import type { UserProb } from '@/types';
  * Tag - Portfolio tag with full details
  */
 export interface Tag {
+  metadata?: PortfolioSEO | null;
+  seo?: PortfolioSEO;
   id: string;
   title: string;
   slug: string;

@@ -1,12 +1,12 @@
-import { Metadata } from 'next';
-import { endpoints } from '@/apis';
-import { handleAPI } from '@/apis/handler';
+import type { Metadata } from 'next';
 import { logError } from './logger.util';
 
 import { getPostBySlug } from '@/libs/seo/getPosts';
+import { getPortfolioUrl, resolvePortfolioSEO } from './portfolio-seo';
 
 interface PostMetadataOptions {
   slug: string;
+  portfolioType?: 'blogs' | 'project';
   locale?: string;
   baseUrl?: string;
   siteName?: string;
@@ -22,21 +22,7 @@ export const getPostUrl = (
   locale: string = 'en',
   baseUrl: string = 'https://www.vietstrix.com'
 ): string => {
-  const isProject = post.type === 'project' || post.type === 'projects';
-  const categorySlug = post.category?.slug || 'tin-tuc';
-
-  if (locale === 'vi') {
-    if (isProject) {
-      return `${baseUrl}/vi/du-an/${post.slug}`;
-    }
-    return `${baseUrl}/vi/bai-viet/${categorySlug}/${post.slug}`;
-  }
-
-  // English (default) - uses standard URL path with prefix 'as-needed' (so no /en prefix for en)
-  if (isProject) {
-    return `${baseUrl}/projects/${post.slug}`;
-  }
-  return `${baseUrl}/blogs/${categorySlug}/${post.slug}`;
+  return getPortfolioUrl(post, locale, baseUrl);
 };
 
 /**
@@ -61,8 +47,8 @@ export const getOptimizedOgImageUrl = (
   // For next/image: local paths must be relative (e.g. /imgs/vsv.webp), remote must be full URL
   const targetPath = isRemote ? url : (url.startsWith('/') ? url : `/${url}`);
 
-  // Compress to 1200px width at 70% quality (reduces size from 600KB+ to ~150KB)
-  return `${baseUrl}/_next/image?url=${encodeURIComponent(targetPath)}&w=1200&q=70`;
+  // Compress to 1200px width at 75% quality (reduces size from 600KB+ to ~150KB)
+  return `${baseUrl}/_next/image?url=${encodeURIComponent(targetPath)}&w=1200&q=75`;
 };
 
 /**
@@ -75,6 +61,7 @@ export async function generatePostMetadata(
 ): Promise<Metadata> {
   const {
     slug,
+    portfolioType,
     locale = 'en',
     baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.vietstrix.com',
     siteName = 'Vietstrix',
@@ -88,7 +75,7 @@ export async function generatePostMetadata(
   }
 
   try {
-    const post = await getPostBySlug(slug, locale);
+    const post = await getPostBySlug(slug, locale, portfolioType);
 
     if (!post) {
       return {
@@ -100,25 +87,21 @@ export async function generatePostMetadata(
       ? `${post.creator.first_name || ''} ${post.creator.last_name || ''}`.trim()
       : (post.author?.name || 'Hoang Pham Minh');
 
-    const articleUrl = getPostUrl(post, locale, baseUrl);
-    const ogImageUrl = getOptimizedOgImageUrl(post.thumbnail || post.images?.[0]?.url, baseUrl, defaultImage);
-
-    const rawDescription = post.excerpt || post.description || '';
-    const cleanDescription = rawDescription
-      .replace(/<[^>]*>/g, '') // Strip HTML tags
-      .replace(/\s+/g, ' ')    // Collapse multiple whitespaces
-      .trim()
-      .slice(0, 160);
+    const seo = resolvePortfolioSEO(post, getPostUrl(post, locale, baseUrl));
+    const articleUrl = seo.canonical_url;
+    const ogImageUrl = getOptimizedOgImageUrl(seo.og_image_url, baseUrl, defaultImage);
+    const cleanDescription = seo.description;
 
     const keywords = post.tags?.map((tag: any) => tag.title || tag.slug).filter(Boolean) || [];
 
     return {
-      title: post.title,
+      title: seo.title,
       description: cleanDescription,
+      robots: { index: !seo.noindex, follow: !seo.nofollow },
       keywords: keywords,
       authors: [{ name: creatorName }],
       openGraph: {
-        title: post.title,
+        title: seo.title,
         description: cleanDescription,
         url: articleUrl,
         siteName,
@@ -127,7 +110,7 @@ export async function generatePostMetadata(
             url: ogImageUrl,
             width: 1200,
             height: 630,
-            alt: post.title,
+            alt: seo.title,
           },
         ],
         locale: locale === 'vi' ? 'vi_VN' : 'en_US',
@@ -139,7 +122,7 @@ export async function generatePostMetadata(
       },
       twitter: {
         card: 'summary_large_image',
-        title: post.title,
+        title: seo.title,
         description: cleanDescription,
         images: [ogImageUrl],
       },
@@ -169,24 +152,20 @@ export function generateArticleJsonLd(post: any) {
     ? `${post.creator.first_name || ''} ${post.creator.last_name || ''}`.trim()
     : 'Hoang Pham Minh';
 
-  const image = getOptimizedOgImageUrl(post.thumbnail || post.images?.[0]?.url, baseUrl);
+  const seo = resolvePortfolioSEO(post, getPostUrl(post, locale, baseUrl));
+  const image = getOptimizedOgImageUrl(seo.og_image_url, baseUrl);
 
   const authorUrl = post.creator?.social_links?.linkedin
     || post.creator?.social_links?.github
     || post.creator?.social_links?.facebook
     || baseUrl;
 
-  // Clean description for schema: remove html tags and limit length
-  const cleanDescription = (post.excerpt || post.description || '')
-    .replace(/<[^>]*>/g, '')
-    .slice(0, 160)
-    .trim();
-
-  const articleUrl = getPostUrl(post, locale, baseUrl);
+  const cleanDescription = seo.description;
+  const articleUrl = seo.canonical_url;
 
   return {
     '@context': 'https://schema.org',
-    '@type': 'TechArticle',
+    '@type': post.type === 'project' ? 'CreativeWork' : 'BlogPosting',
     '@id': `${articleUrl}#article`,
     isPartOf: {
       '@type': 'WebPage',
@@ -196,6 +175,8 @@ export function generateArticleJsonLd(post: any) {
     },
     headline: post.title,
     description: cleanDescription,
+    ...(seo.summary ? { abstract: seo.summary } : {}),
+    inLanguage: locale,
     image: image,
     datePublished: post.created_at,
     dateModified: post.updated_at || post.created_at,
@@ -203,7 +184,7 @@ export function generateArticleJsonLd(post: any) {
     author: {
       '@type': 'Person',
       name: creatorName,
-      jobTitle: post.creator?.role_title || 'Software Engineer',
+      ...(post.creator?.role_title ? { jobTitle: post.creator.role_title } : {}),
       image: post.creator?.avatar_url || `${baseUrl}/icons/logo-cricle.svg`,
       sameAs: [authorUrl].filter(Boolean),
     },

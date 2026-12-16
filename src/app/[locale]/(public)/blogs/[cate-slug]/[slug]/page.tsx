@@ -1,3 +1,4 @@
+import { serializeJsonLd } from '@/utils/portfolio-seo';
 import { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { generatePostMetadata } from '@/utils/metadata.utils';
@@ -15,7 +16,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  return generatePostMetadata({ slug, locale });
+  return generatePostMetadata({ slug, locale, portfolioType: 'blogs' });
 }
 
 // Revalidate every 1 hour
@@ -36,7 +37,7 @@ export default async function PostPage({
   }
 
   try {
-    const post = await getPostBySlug(slug, locale);
+    const post = await getPostBySlug(slug, locale, 'blogs');
 
     if (!post) {
       notFound();
@@ -103,11 +104,11 @@ export default async function PostPage({
       <>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
         />
         <ArticleDetail post={post} recentPosts={filteredRecentPosts} />
       </>

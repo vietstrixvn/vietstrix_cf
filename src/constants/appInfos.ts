@@ -155,6 +155,9 @@ export function getLocalizedPath(path: string, locale: string): string {
   if (cleanPath.startsWith('/about-us')) {
     return `/vi/gioi-thieu${cleanPath.slice('/about-us'.length)}`;
   }
+  if (cleanPath === '/services/custom-website-design') {
+    return '/vi/dich-vu/thiet-ke-website-theo-yeu-cau';
+  }
   if (cleanPath.startsWith('/services')) {
     return `/vi/dich-vu${cleanPath.slice('/services'.length)}`;
   }

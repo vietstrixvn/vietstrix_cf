@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   try {
     const { secret, tag } = (await req.json()) as { secret?: string; tag?: string };
 
-    if (secret !== process.env.NEXT_PUBLIC_REVALIDATE_SECRET) {
+    if (!process.env.NEXT_PUBLIC_REVALIDATE_SECRET || secret !== process.env.NEXT_PUBLIC_REVALIDATE_SECRET) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401, headers: CORS_HEADERS }

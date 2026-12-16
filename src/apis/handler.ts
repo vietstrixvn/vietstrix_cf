@@ -77,9 +77,7 @@ export const handleAPI = async <T = any>(
 
   // Inject token for server-side fetches to bypass Nginx IP restriction
   if (typeof window === 'undefined') {
-    const adminToken =
-      process.env.ADMIN_TOKEN ||
-      '7924004d1fad739b68941d454d05af805568f7ef11d523a5020bae86664ea74a';
+    const adminToken = process.env.ADMIN_TOKEN;
     if (adminToken) {
       defaultHeaders['X-Admin-Token'] = adminToken;
     }

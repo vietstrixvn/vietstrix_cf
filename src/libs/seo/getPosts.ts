@@ -90,18 +90,20 @@ export const getPosts = async (options: GetPostsOptions = {}): Promise<any> => {
 // Fetch a single post by slug with Next.js cache for ISR
 export const getPostBySlug = async (
   slug: string,
-  locale: string
+  locale: string,
+  portfolioType?: 'blogs' | 'project'
 ): Promise<any> => {
-  const cacheKey = `post-detail-${slug}-${locale}`;
+  const cacheKey = `post-detail-${slug}-${locale}-${portfolioType || 'all'}`;
 
   return unstable_cache(
     async () => {
       try {
         const response = await handleAPI<any>(
-          `${endpoints.cms.portfolios.slug(slug)}?populate=category,images,tags,creator&lang=${locale}`,
+          `${endpoints.cms.portfolios.slug(slug)}?populate=category,images,tags,creator&lang=${locale}${portfolioType ? `&type=${portfolioType}` : ''}`,
           'GET'
         );
-        return response?.data || null;
+        const post = response?.data;
+        return post && (!post.status || post.status === 'show') ? post : null;
       } catch (error) {
         logError('[getPostBySlug] Error fetching post by slug:', error);
         return null;
@@ -110,7 +112,7 @@ export const getPostBySlug = async (
     [cacheKey],
     {
       revalidate: 3600,
-      tags: [`post-${slug}`],
+      tags: ['posts', `post-${slug}`],
     }
   )();
 };

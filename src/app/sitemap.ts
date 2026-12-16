@@ -1,11 +1,26 @@
-import { MetadataRoute } from 'next';
+import { getLocalizedPath } from '@/constants/appInfos';
+import type { MetadataRoute } from 'next';
+import { portfolioSitemapEntry, type PortfolioSEOContent } from '@/utils/portfolio-seo';
 import { getPosts } from '@/libs/seo/getPosts';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://www.vietstrix.com';
 
+  const designPath = '/services/custom-website-design';
+  const designUrls = {
+    en: baseUrl + getLocalizedPath(designPath, 'en'),
+    vi: baseUrl + getLocalizedPath(designPath, 'vi'),
+  };
+
   // Static pages
   const staticRoutes: MetadataRoute.Sitemap = [
+    ...Object.values(designUrls).map(url => ({
+      url,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.9,
+      alternates: { languages: designUrls },
+    })),
     {
       url: baseUrl,
       lastModified: new Date(),
@@ -89,49 +104,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getPosts({ type: 'project', pageSize: 1000, lang: 'vi' }),
     ]);
 
-    const blogRoutes: MetadataRoute.Sitemap = [
-      ...(blogsEn?.posts || []).map((post: any) => {
-        const lastMod = post.updatedAt || post.createdAt;
-        return {
-          url: `${baseUrl}/blogs/${post.category}/${post.slug}`,
-          lastModified: lastMod ? new Date(lastMod) : new Date(),
-          changeFrequency: 'weekly' as const,
-          priority: 0.6,
-        };
-      }),
-      ...(blogsVi?.posts || []).map((post: any) => {
-        const lastMod = post.updatedAt || post.createdAt;
-        return {
-          url: `${baseUrl}/vi/bai-viet/${post.category}/${post.slug}`,
-          lastModified: lastMod ? new Date(lastMod) : new Date(),
-          changeFrequency: 'weekly' as const,
-          priority: 0.6,
-        };
-      }),
-    ];
+    const routes = [
+      [blogsEn?.posts || [], 'en'],
+      [blogsVi?.posts || [], 'vi'],
+      [projectsEn?.posts || [], 'en'],
+      [projectsVi?.posts || [], 'vi'],
+    ] as const;
+    const contentRoutes: MetadataRoute.Sitemap = routes.flatMap(([posts, locale]) =>
+      posts.flatMap((post: PortfolioSEOContent) => {
+        const entry = portfolioSitemapEntry(post, locale, baseUrl);
+        return entry ? [entry] : [];
+      })
+    );
 
-    const projectRoutes: MetadataRoute.Sitemap = [
-      ...(projectsEn?.posts || []).map((post: any) => {
-        const lastMod = post.updatedAt || post.createdAt;
-        return {
-          url: `${baseUrl}/projects/${post.slug}`,
-          lastModified: lastMod ? new Date(lastMod) : new Date(),
-          changeFrequency: 'monthly' as const,
-          priority: 0.7,
-        };
-      }),
-      ...(projectsVi?.posts || []).map((post: any) => {
-        const lastMod = post.updatedAt || post.createdAt;
-        return {
-          url: `${baseUrl}/vi/du-an/${post.slug}`,
-          lastModified: lastMod ? new Date(lastMod) : new Date(),
-          changeFrequency: 'monthly' as const,
-          priority: 0.7,
-        };
-      }),
-    ];
-
-    return [...staticRoutes, ...blogRoutes, ...projectRoutes];
+    return [...staticRoutes, ...contentRoutes];
   } catch (error) {
     console.error('Error generating sitemap:', error);
     return staticRoutes;

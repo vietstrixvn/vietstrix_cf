@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Container } from '../wrappers/container';
-import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -17,6 +18,7 @@ import {
 import { SectionTag } from '../customs/section-tag.custom';
 
 export default function ServicesSection() {
+  const vi = useLocale() === 'vi';
   const t = useTranslations('Service');
   const containerRef = useRef<HTMLDivElement>(null);
   const [hoveredId, setHoveredId] = useState<number | null>(null);
@@ -202,6 +204,14 @@ export default function ServicesSection() {
                   <p className="text-sm sm:text-base text-foreground/70 group-hover:text-white leading-relaxed transition-colors duration-150">
                     {service.description}
                   </p>
+                  {service.id === 1 && (
+                    <Link
+                      href="/services/custom-website-design"
+                      className="mt-auto py-2 font-semibold text-main underline underline-offset-4 after:absolute after:inset-0 group-hover:text-white"
+                    >
+                      {vi ? 'Thiết kế website theo yêu cầu' : 'Custom website design'} ↗
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>

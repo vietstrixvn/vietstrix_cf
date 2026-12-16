@@ -1,3 +1,4 @@
+import type { PortfolioSEO } from '@/utils/portfolio-seo';
 /**
  * Portfolio Post Module Type Definitions
  *
@@ -16,6 +17,8 @@ import type { UserProb, ImageProp } from '@/types';
  * Post - Portfolio post (blog or project)
  */
 export interface Post {
+  metadata?: PortfolioSEO | null;
+  seo?: PortfolioSEO;
   id: string;
   title: string;
   slug: string;

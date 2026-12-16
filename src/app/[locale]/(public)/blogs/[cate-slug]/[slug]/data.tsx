@@ -134,6 +134,12 @@ export default function ArticleDetail({
         </div>
       </section>
 
+      {post.metadata?.summary || post.seo?.summary ? (
+        <p className="mt-8 max-w-3xl text-lg leading-relaxed text-secondary-700">
+          {post.metadata?.summary || post.seo?.summary}
+        </p>
+      ) : null}
+
       {/* Article Content */}
       <section className="mt-8">
         <div className="grid lg:grid-cols-12 gap-6 lg:gap-20">

@@ -284,7 +284,7 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
             {/* Actions */}
             <div className="flex items-center gap-2 shrink-0">
               <div className="hidden lg:flex gap-2 space-x-2">
-                <LangButton scrolled={scrolled} />
+                <LangButton scrolled={scrolled || !isWhiteTextPage} />
                 <Link prefetch={false}
                   href="/contact-us"
                   className="bg-primary-950 text-white px-6 border-b-2 boerder-primary-200 py-2  text-[0.85rem] font-bold shadow-warm-sm hover:bg-primary-900 hover:-translate-y-0.5 transition-all"

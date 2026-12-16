@@ -1,3 +1,4 @@
+import type { PortfolioSEO } from '@/utils/portfolio-seo';
 /**
  * Portfolio Category Module Type Definitions
  *
@@ -27,6 +28,8 @@ export enum CategoryStatus {
  * Category - Portfolio category with full details
  */
 export interface Category {
+  metadata?: PortfolioSEO | null;
+  seo?: PortfolioSEO;
   id: string;
   title: string;
   slug: string;
