@@ -178,6 +178,9 @@ export default async function Page({
         />
         <BlogList
           post={posts}
+          loadError={postsData.loadFailed
+            ? (isVi ? 'Chưa tải được bài viết. Bạn thử tải lại trang nhé.' : 'Couldn’t load posts. Please reload the page.')
+            : undefined}
           recentPosts={recentPosts}
           categories={categories}
           pagination={pagination}

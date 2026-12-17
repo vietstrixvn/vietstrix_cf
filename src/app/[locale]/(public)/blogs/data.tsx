@@ -31,6 +31,7 @@ const BlogList: React.FC<BlogListProps> = ({
   pagination,
   currentPage,
   isLoading = false,
+  loadError,
   initialSearch = '',
 }) => {
   const router = useRouter();
@@ -160,7 +161,7 @@ const BlogList: React.FC<BlogListProps> = ({
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-24 text-center border border-dashed border-gray-200  min-h-[400px]">
-              <DesktopEmpty />
+              {loadError ? <p role="alert">{loadError}</p> : <DesktopEmpty />}
             </div>
           )}
         </motion.div>

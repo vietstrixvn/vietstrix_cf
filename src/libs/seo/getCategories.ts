@@ -20,38 +20,37 @@ export const getCategories = async (
 
   return unstable_cache(
     async () => {
-      try {
-        const params = new URLSearchParams({
-          status,
-          page_size: pageSize.toString(),
-          lang, // Changed from 'locale' back to 'lang' to match backend expectation
-        });
+      const params = new URLSearchParams({
+        status,
+        page_size: pageSize.toString(),
+        lang, // Changed from 'locale' back to 'lang' to match backend expectation
+      });
 
-        if (type) {
-          params.append('type', type);
-        }
-
-        const response = await handleAPI<any>(
-          `${endpoints.cms.categories.list}?${params.toString()}`,
-          'GET',
-          undefined,
-          {
-            ...(process.env.NEXT_PUBLIC_SECRET_KEY && {
-              'X-Property-Key': process.env.NEXT_PUBLIC_SECRET_KEY,
-            }),
-          }
-        );
-
-        return response?.data?.results || [];
-      } catch (error) {
-        logError('[getCategories] Error fetching categories:', error);
-        return [];
+      if (type) {
+        params.append('type', type);
       }
+
+      const response = await handleAPI<any>(
+        `${endpoints.cms.categories.list}?${params.toString()}`,
+        'GET',
+        undefined,
+        {
+          ...(process.env.NEXT_PUBLIC_SECRET_KEY && {
+            'X-Property-Key': process.env.NEXT_PUBLIC_SECRET_KEY,
+          }),
+        }
+      );
+
+      if (!Array.isArray(response?.data?.results)) throw new Error('Invalid categories response');
+      return response.data.results;
     },
     [cacheKey],
     {
       revalidate: 3600,
       tags: ['categories'],
     }
-  )();
+  )().catch((error) => {
+    logError('[getCategories] Error fetching categories:', error);
+    return [];
+  });
 };

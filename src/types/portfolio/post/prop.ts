@@ -25,6 +25,7 @@ export interface PostTableProps {
  * Props for BlogList component
  */
 export interface BlogListProps {
+  loadError?: string;
   post: Post[];
   recentPosts: Post[];
   categories: any[];
