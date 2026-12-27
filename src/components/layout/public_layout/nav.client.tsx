@@ -9,24 +9,18 @@ import { Icons } from '@/assets';
 import gsap from 'gsap';
 import { useMotionEnabled } from '@/contexts/motion.context';
 
-type NavHref = React.ComponentProps<typeof Link>['href'];
+import { BlogMenu, MobileBlogMenu } from './blog-menu';
+import type { BlogGroup } from './blog-groups';
 
-interface DropdownItem {
-  label: string;
-  href: NavHref;
-}
+const navItems = [
+  { label: 'Home', href: '/' },
+  { label: 'About Us', href: '/about-us' },
+  { label: 'Service', href: '/services' },
+  { label: 'Project', href: '/projects' },
+  { label: 'Blog', href: '/blogs' },
+] as const;
 
-interface NavItem {
-  label: string;
-  href: NavHref;
-  dropdown?: DropdownItem[];
-}
-
-interface HeaderClientProps {
-  navItems: NavItem[];
-}
-
-export default function NavBarClient({ navItems }: HeaderClientProps) {
+export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -38,19 +32,6 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
   const tweenRef = useRef<gsap.core.Tween | null>(null);
 
   const isWhiteTextPage = pathname === '/' || pathname === '/about-us';
-
-  const isActive = (href: NavHref) => {
-    let pathToCheck: string = typeof href === 'string' ? href : href.pathname;
-    if (typeof href === 'object' && 'params' in href && href.params) {
-      Object.entries(href.params).forEach(([key, value]) => {
-        pathToCheck = pathToCheck.replace(`[${key}]`, String(value));
-      });
-    }
-    if (pathToCheck === '/') {
-      return pathname === '/';
-    }
-    return pathname.startsWith(pathToCheck);
-  };
 
   // Optimized scroll listener with RAF
   useEffect(() => {
@@ -225,58 +206,26 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
               aria-label="Điều hướng chính"
             >
               {navItems.map((item) => {
-                const active = isActive(item.href);
+                const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+                const className = `relative group/link py-2 hover:scale-105 transition-all flex items-center gap-1 px-3.5 text-base ${active
+                  ? 'text-secondary-100 font-bold bg-main'
+                  : scrolled || !isWhiteTextPage
+                    ? 'text-main hover:font-bold hover:text-primary-800'
+                    : 'text-white hover:font-bold hover:text-primary-200'
+                }`;
+                if (item.href === '/blogs') {
+                  return <BlogMenu key={item.href} groups={groups} className={className} />;
+                }
                 return (
-                  <div key={item.label} className="relative group/item">
-                    <Link prefetch={false}
-                      href={item.href}
-                      className={`relative group/link py-2 text-14 hover:scale-105 transition-all flex items-center gap-1 px-3.5 text-base ${active
-                        ? 'text-secondary-100 font-bold bg-main '
-                        : scrolled || !isWhiteTextPage
-                          ? 'text-main hover:font-bold hover:text-primary-800'
-                          : 'text-white hover:font-bold hover:text-primary-200'
-                        }`}
-                    >
-                      <span className="relative">
-                        {item.label}
-                        <span
-                          className={`absolute left-0 -bottom-1 h-0.5 transition-all duration-300 ${active
-                            ? 'w-full bg-main'
-                            : `w-0 group-hover/link:w-full ${scrolled || !isWhiteTextPage ? 'bg-main' : 'bg-white'}`
-                            }`}
-                        />
-                      </span>
-
-                      {item.dropdown && (
-                        <svg
-                          className="w-3 h-3 group-hover/item:rotate-180 transition-transform"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <polyline points="6 9 12 15 18 9"></polyline>
-                        </svg>
-                      )}
-                    </Link>
-                    {item.dropdown && (
-                      <div className="absolute top-full left-0 pt-2 opacity-0 invisible -translate-y-2 group-hover/item:opacity-100 group-hover/item:visible group-hover/item:translate-y-0 transition-all z-50">
-                        <div className="min-w-[220px] bg-white shadow-warm-lg border border-divider p-2">
-                          {item.dropdown.map((sub) => (
-                            <Link prefetch={false}
-                              key={sub.label}
-                              href={sub.href}
-                              className="flex items-center gap-3 px-3.5 py-2.5 text-[0.875rem] text-secondary-800 hover:text-primary hover:bg-beige transition-colors"
-                            >
-                              {sub.label}
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  <Link key={item.href} prefetch={false} href={item.href} className={className}>
+                    <span className="relative">
+                      {item.label}
+                      <span className={`absolute left-0 -bottom-1 h-0.5 transition-all duration-300 ${active
+                        ? 'w-full bg-main'
+                        : `w-0 group-hover/link:w-full ${scrolled || !isWhiteTextPage ? 'bg-main' : 'bg-white'}`
+                      }`} />
+                    </span>
+                  </Link>
                 );
               })}
             </nav>
@@ -316,7 +265,7 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
       {/* Mobile Menu Sidebar */}
       <div
         ref={mobileMenuRef}
-        className="lg:hidden fixed top-0 right-0 h-full w-[260px] bg-white shadow-2xl z-50 hidden pointer-events-auto"
+        className="lg:hidden fixed top-0 right-0 h-full w-[min(360px,92vw)] bg-white shadow-2xl z-50 hidden pointer-events-auto"
         style={{ transform: 'translateX(100%)' }}
       >
         <div className="flex flex-col h-full">
@@ -358,7 +307,14 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
           <div className="flex-1 overflow-y-auto px-5 py-6">
             <nav className="flex flex-col gap-2">
               {navItems.map((item) => {
-                const active = isActive(item.href);
+                const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+                if (item.href === '/blogs') {
+                  return (
+                    <div key={item.href} className={active ? 'bg-primary-50' : ''}>
+                      <MobileBlogMenu groups={groups} close={() => setMobileOpen(false)} />
+                    </div>
+                  );
+                }
                 return (
                   <div key={item.label} className="flex flex-col">
                     <Link prefetch={false}
@@ -371,20 +327,6 @@ export default function NavBarClient({ navItems }: HeaderClientProps) {
                     >
                       {item.label}
                     </Link>
-                    {item.dropdown && (
-                      <div className="pl-4 flex flex-col gap-1 border-l-2 border-primary-100 ml-3 my-1">
-                        {item.dropdown.map((sub) => (
-                          <Link prefetch={false}
-                            key={sub.label}
-                            href={sub.href}
-                            className="px-3 py-2 text-[0.875rem] text-secondary-700 hover:text-primary hover:bg-primary-50 transition-colors"
-                            onClick={() => setMobileOpen(false)}
-                          >
-                            {sub.label}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 );
               })}

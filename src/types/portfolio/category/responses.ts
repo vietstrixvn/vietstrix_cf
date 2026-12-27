@@ -28,6 +28,8 @@ export enum CategoryStatus {
  * Category - Portfolio category with full details
  */
 export interface Category {
+  parent_id?: string | null;
+  sort_order?: number;
   metadata?: PortfolioSEO | null;
   seo?: PortfolioSEO;
   id: string;
