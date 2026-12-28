@@ -305,8 +305,8 @@
     "button": "BACK TO HOMEPAGE"
   },
   "Cookie": {
-    "title": "We use cookies 🍪",
-    "description": "We use cookies and analytics tools to improve your experience and measure site performance.",
+    "title": "Cookie preferences",
+    "description": "Allow Vietstrix to use cookies to measure visits and improve this website?",
     "accept": "Accept",
     "decline": "Decline"
   }

@@ -29,7 +29,8 @@ export const ScrollToTopButton: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 flex flex-col items-center gap-3 z-50">
+    <div className="scroll-top-control fixed right-6 flex flex-col items-center gap-3 z-50"
+      style={{ bottom: 'var(--cookie-space, 1.5rem)' }}>
       {isVisible && (
         <button
           onClick={scrollToTop}

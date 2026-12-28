@@ -302,8 +302,8 @@
     "button": "Quay lại trang chủ"
   },
   "Cookie": {
-    "title": "Tụi mình dùng cookies 🍪",
-    "description": "Tụi mình sử dụng cookies và công cụ phân tích để cải thiện trải nghiệm và đo lường hiệu suất trang web.",
+    "title": "Tùy chọn cookie",
+    "description": "Bạn có cho phép Vietstrix dùng cookie để đo lượt truy cập và cải thiện trang web?",
     "accept": "Đồng ý",
     "decline": "Từ chối"
   }

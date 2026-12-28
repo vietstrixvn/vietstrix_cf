@@ -28,7 +28,7 @@ test('public motion and static content', async (t) => {
       const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
       assert.equal(response.status(), 200);
       await page.locator('h1').waitFor();
-      const animated = javaScriptEnabled;
+      const animated = javaScriptEnabled && reducedMotion !== 'reduce';
       await page.locator(animated ? '[data-motion="on"]' : '[data-motion="off"]').waitFor();
       assert.equal(await page.locator('#motion-toggle').count(), 0);
       await page.locator('h1').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
@@ -40,7 +40,7 @@ test('public motion and static content', async (t) => {
 
       if (!animated || width < 1024) {
         assert.equal(await page.locator('.hero-background canvas').count(), 0);
-        assert.equal(await page.locator('.service-list h3:visible').count(), 6);
+        assert.equal(await page.locator('.service-list h3:visible').count(), 7);
       } else {
         await page.locator('.pin-spacer .service-stack').waitFor();
         await page.evaluate(() => window.scrollTo(0, 350));
@@ -64,21 +64,23 @@ test('public motion and static content', async (t) => {
       await page.locator('#services').scrollIntoViewIfNeeded();
       if (animated) {
         const desktop = width >= 1024;
-        for (let i = 0; i < 6; i++) {
+        const count = await page.locator('.service-stack h3').count();
+        assert.equal(count, 7);
+        for (let i = 0; i < count; i++) {
           if (desktop) {
-            await page.locator('.pin-spacer:has(.service-stack)').evaluate((pin, index) => {
+            await page.locator('.pin-spacer:has(.service-stack)').evaluate((pin, { index, count }) => {
               const start = scrollY + pin.getBoundingClientRect().top;
-              window.scrollTo(0, start + (pin.offsetHeight - innerHeight) * (index + 0.5) / 6);
-            }, i);
+              window.scrollTo(0, start + (pin.offsetHeight - innerHeight) * (index + 0.5) / count);
+            }, { index: i, count });
             await page.waitForFunction(index =>
               document.querySelectorAll('.service-stack h3')[index].parentElement.classList.contains('opacity-100'), i);
           } else {
             await page.locator('.service-art').nth(i).scrollIntoViewIfNeeded();
           }
-          const card = desktop ? page.locator('.service-stack .illustration > div')
-            : page.locator('.service-art').nth(i).locator('.illustration > div');
+          const card = desktop ? page.locator('.service-stack .illustration > :is(div, svg)')
+            : page.locator('.service-art').nth(i).locator('.illustration > :is(div, svg)');
           await card.waitFor();
-          assert.ok(await card.evaluate(el => el.offsetWidth >= el.parentElement.clientWidth * 0.95),
+          assert.ok(await card.evaluate(el => el.clientWidth >= el.parentElement.clientWidth * 0.95),
             'Service ' + (i + 1) + ' should fill the illustration area');
         }
       } else assert.equal(await page.locator('.illustration > div').count(), 0);
@@ -93,13 +95,52 @@ test('public motion and static content', async (t) => {
   }
 });
 
+test('guest can explore projects and continue the sales example', async t => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  t.after(() => browser.close());
+  for (const [path, width] of [['/vi', 360], ['/', 1366]]) {
+    const page = await browser.newPage({ baseURL, viewport: { width, height: 768 } });
+    page.setDefaultTimeout(8000);
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    await page.locator('#cookie-decline-btn').waitFor();
+    const banner = await page.locator('#cookie-consent-banner').boundingBox();
+    const buttons = await page.locator('.hero-buttons').boundingBox();
+    assert.ok(buttons.y + buttons.height <= banner.y);
+    const next = page.locator('.home-hero button[aria-label="Dự án sau"], .home-hero button[aria-label="Next project"]');
+    if (await next.count()) {
+      const work = page.locator('.home-hero a:has(img)');
+      const before = await work.getAttribute('href');
+      await next.click();
+      assert.notEqual(await work.getAttribute('href'), before);
+    }
+    await page.locator('.hero-buttons a[href="#examples"]').click();
+    await page.waitForFunction(() => document.querySelector('#examples-heading').getBoundingClientRect().top < innerHeight);
+    await page.waitForFunction(() => window.scrollY > 100);
+    assert.ok(await page.locator('#cookie-consent-banner').evaluate(el => {
+      const { top, bottom } = el.getBoundingClientRect();
+      return top > 0 && bottom <= innerHeight && getComputedStyle(el).position === 'fixed';
+    }));
+    const projects = path === '/vi' ? '/vi/du-an' : '/projects';
+    assert.equal(await page.locator('#examples a').first().getAttribute('href'), projects);
+    await page.locator('#examples button').click();
+    const dialog = page.getByRole('dialog').filter({ hasText: 'Minh An' });
+    await dialog.waitFor();
+    assert.match(await dialog.locator('[aria-pressed="true"]').innerText(), /Minh An/);
+    await dialog.locator('[aria-pressed]').last().click();
+    assert.match(await dialog.locator('[aria-live]').innerText(), /An Ph[uú]/);
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    await page.close();
+  }
+});
+
 test('contact links open the localized form', async (t) => {
   const browser = await chromium.launch({ channel: 'chrome' });
   t.after(() => browser.close());
   for (const [path, width, selector] of [
     ['/about-us', 1366, 'a[data-slot="button"]'],
     ['/vi/gioi-thieu', 390, '.workflow-container a'],
-    ['/vi', 390, '.hero-buttons a:first-child'],
+    ['/vi', 390, '.hero-buttons a[href$="#contact-form"]'],
     ['/services', 1366, 'a[data-slot="button"]'],
     ['/vi/gioi-thieu', 390, 'header a[href="/vi/lien-he"]:visible'],
   ]) {
@@ -115,10 +156,11 @@ test('contact links open the localized form', async (t) => {
       if (selector.startsWith('header')) await page.locator('#mobile-menu-btn').click();
       const target = path.startsWith('/vi') ? '/vi/lien-he' : '/contact-us';
       const link = page.locator(selector);
-      assert.equal(await link.getAttribute('href'), target);
+      const destination = path === '/vi' ? target + '#contact-form' : target;
+      assert.equal(await link.getAttribute('href'), destination);
       await link.click();
-      await page.waitForURL(new URL(target, baseURL).href, { waitUntil: 'domcontentloaded' });
-      await page.locator('a[href="#contact-form"]').click();
+      await page.waitForURL(new URL(destination, baseURL).href, { waitUntil: 'domcontentloaded' });
+      if (destination === target) await page.locator('a[href="#contact-form"]').click();
       const contact = page.locator('#contact-form');
       await contact.waitFor();
       await contact.locator('input[name="full_name"]').fill('Test');

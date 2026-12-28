@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { updateGoogleConsent } from '@/utils/analytics';
 import { useTranslations } from 'next-intl';
 
@@ -21,6 +21,7 @@ function setConsent(status: 'accepted' | 'declined') {
 
 export default function CookieConsent() {
   const t = useTranslations('Cookie');
+  const banner = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [hasDecision, setHasDecision] = useState(false);
 
@@ -54,13 +55,28 @@ export default function CookieConsent() {
     setVisible(true);
   }, []);
 
-  return (
-    <>
-      {visible && (
+  useEffect(() => {
+    const element = banner.current;
+    if (!visible || !element) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      const height = element.offsetHeight + parseFloat(getComputedStyle(element).bottom);
+      root.style.setProperty('--cookie-space', (height + 10) + 'px');
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--cookie-space');
+    };
+  }, [visible]);
+
+  if (visible) {
+    return (
         <div
+          ref={banner}
           id="cookie-consent-banner"
           role="dialog"
-          aria-label="Cookie consent"
+          aria-label={t('title')}
           className="cookie-consent enter-view"
         >
           <div>
@@ -118,15 +134,16 @@ export default function CookieConsent() {
             </div>
           </div>
         </div>
-      )}
+    );
+  }
 
-      {!visible && hasDecision && (
+  return hasDecision ? (
         <button
           id="cookie-consent-trigger"
-          aria-label="Cookie preferences"
+          aria-label={t('title')}
           onClick={handleOpenPreferences}
           className="cookie-consent__trigger enter-view"
-          title="Cookie Preferences"
+          title={t('title')}
         >
           <svg
             width="22"
@@ -146,7 +163,5 @@ export default function CookieConsent() {
             <path d="M7 14v.01" />
           </svg>
         </button>
-      )}
-    </>
-  );
+  ) : null;
 }

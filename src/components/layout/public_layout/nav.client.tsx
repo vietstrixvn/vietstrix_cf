@@ -1,6 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { useLocale } from 'next-intl';
+import { ChevronDown } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { usePathname, Link } from '@/i18n/navigation';
 import { LangButton } from '@/components/buttons/language.button';
 import { CustomImage } from '@/components/media/image.component';
@@ -12,15 +15,19 @@ import { useMotionEnabled } from '@/contexts/motion.context';
 import { BlogMenu, MobileBlogMenu } from './blog-menu';
 import type { BlogGroup } from './blog-groups';
 
-const navItems = [
-  { label: 'Home', href: '/' },
-  { label: 'About Us', href: '/about-us' },
-  { label: 'Service', href: '/services' },
-  { label: 'Project', href: '/projects' },
-  { label: 'Blog', href: '/blogs' },
-] as const;
-
 export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
+  const vi = useLocale() === 'vi';
+  const navItems = [
+    { label: vi ? 'Trang chủ' : 'Home', href: '/' },
+    { label: vi ? 'Giới thiệu' : 'About us', href: '/about-us' },
+    { label: vi ? 'Dịch vụ' : 'Services', href: '/services' },
+    { label: vi ? 'Dự án' : 'Projects', href: '/projects' },
+    { label: vi ? 'Bài viết' : 'Blog', href: '/blogs' },
+  ] as const;
+  const services = [
+    { label: vi ? 'Thiết kế website' : 'Custom websites', href: '/services/custom-website-design' },
+    { label: vi ? 'Xây dựng AI Agent' : 'AI agent development', href: '/services/ai-agent-development' },
+  ] as const;
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -77,7 +84,7 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
     if (scrolled) {
       // Scrolled state: solid white card with primary-200 border and 4 '+' corners (no rounding)
       tweenRef.current = gsap.to(containerRef.current, {
-        padding: '12px 24px',
+        padding: window.innerWidth < 480 ? '10px 8px' : '12px 24px',
         backgroundColor: '#ffffff',
         backdropFilter: 'blur(0px)',
         borderColor: '#aee5ff',
@@ -93,7 +100,7 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
     } else {
       // Unscrolled state: full width transparent
       tweenRef.current = gsap.to(containerRef.current, {
-        padding: '12px 16px',
+        padding: window.innerWidth < 480 ? '10px 8px' : '12px 16px',
         backgroundColor: 'rgba(255, 255, 255, 0)',
         backdropFilter: 'blur(0px)',
         borderColor: 'rgba(255, 255, 255, 0)',
@@ -177,7 +184,7 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
           }}
         >
           {/* 4 dấu + góc hiển thị khi cuộn */}
-          <nav className="flex items-center justify-between gap-4 md:gap-8">
+          <nav className="flex items-center justify-between gap-1 md:gap-4">
             {/* Logo */}
             <div className=" flex items-center justify-center">
               <Link prefetch={false}
@@ -195,7 +202,7 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
                 />
               </Link>
               <Link href="/" className={`flex font-semibold transition-colors duration-300 ${scrolled || !isWhiteTextPage ? 'text-main' : 'text-white'}`}>
-                <span className="text-xl leading-none font-semibold uppercase">
+                <span className="text-base min-[380px]:text-xl leading-none font-semibold uppercase">
                   VIETSTRIX
                 </span>
               </Link>
@@ -203,12 +210,12 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
             {/* Desktop Nav */}
             <nav
               className="hidden lg:flex items-center gap-1"
-              aria-label="Điều hướng chính"
+              aria-label={vi ? 'Điều hướng chính' : 'Main navigation'}
             >
               {navItems.map((item) => {
                 const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
-                const className = `relative group/link py-2 hover:scale-105 transition-all flex items-center gap-1 px-3.5 text-base ${active
-                  ? 'text-secondary-100 font-bold bg-main'
+                const className = `relative group/link py-2 hover:scale-105 transition-all flex items-center gap-1 px-2 xl:px-3.5 text-sm xl:text-base ${active
+                  ? scrolled || !isWhiteTextPage ? 'text-white font-bold bg-main' : 'text-white font-semibold'
                   : scrolled || !isWhiteTextPage
                     ? 'text-main hover:font-bold hover:text-primary-800'
                     : 'text-white hover:font-bold hover:text-primary-200'
@@ -216,12 +223,28 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
                 if (item.href === '/blogs') {
                   return <BlogMenu key={item.href} groups={groups} className={className} />;
                 }
+                if (item.href === '/services') {
+                  return (
+                    <DropdownMenu key={item.href} modal={false}>
+                      <DropdownMenuTrigger className={className + ' cursor-pointer'}>
+                        {item.label} <ChevronDown size={15} />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent className="bg-white text-main shadow-lg" sideOffset={10}>
+                        {[...services, { label: vi ? 'Tất cả dịch vụ' : 'All services', href: item.href }].map(service => (
+                          <DropdownMenuItem key={service.href} asChild className="cursor-pointer px-4 py-3 focus:bg-sky-50">
+                            <Link prefetch={false} href={service.href}>{service.label}</Link>
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  );
+                }
                 return (
                   <Link key={item.href} prefetch={false} href={item.href} className={className}>
                     <span className="relative">
                       {item.label}
                       <span className={`absolute left-0 -bottom-1 h-0.5 transition-all duration-300 ${active
-                        ? 'w-full bg-main'
+                        ? 'w-full bg-current'
                         : `w-0 group-hover/link:w-full ${scrolled || !isWhiteTextPage ? 'bg-main' : 'bg-white'}`
                       }`} />
                     </span>
@@ -232,20 +255,21 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
 
             {/* Actions */}
             <div className="flex items-center gap-2 shrink-0">
-              <div className="hidden lg:flex gap-2 space-x-2">
+              <div className="flex items-center gap-3">
                 <LangButton scrolled={scrolled || !isWhiteTextPage} />
                 <Link prefetch={false}
                   href="/contact-us"
-                  className="bg-primary-950 text-white px-6 border-b-2 boerder-primary-200 py-2  text-[0.85rem] font-bold shadow-warm-sm hover:bg-primary-900 hover:-translate-y-0.5 transition-all"
+                  className={`hidden lg:inline-flex items-center border px-5 py-2.5 text-sm font-semibold text-white transition-colors ${scrolled || !isWhiteTextPage ? 'bg-main border-main' : 'border-white hover:bg-white/10'}`}
                 >
-                  Contact Now
+                  {vi ? 'Liên hệ' : 'Contact us'}
                 </Link>
               </div>
               <button
                 id="mobile-menu-btn"
-                className={`lg:hidden w-[38px] h-[38px] flex items-center justify-center cursor-pointer transition-colors duration-300 ${scrolled || !isWhiteTextPage ? 'text-main' : 'text-white'
+                className={`lg:hidden w-11 h-11 flex items-center justify-center cursor-pointer transition-colors duration-300 ${scrolled || !isWhiteTextPage ? 'text-main' : 'text-white'
                   }`}
-                aria-label="Mở menu"
+                aria-label={vi ? 'Mở menu' : 'Open menu'}
+                aria-expanded={mobileOpen}
                 onClick={() => setMobileOpen(!mobileOpen)}
               >
                 <Icons.Menu />
@@ -285,7 +309,7 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
             <button
               onClick={() => setMobileOpen(false)}
               className="w-8 h-8 flex items-center justify-center  hover:bg-gray-100"
-              aria-label="Đóng menu"
+              aria-label={vi ? 'Đóng menu' : 'Close menu'}
             >
               <svg
                 className="w-5 h-5"
@@ -327,6 +351,12 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
                     >
                       {item.label}
                     </Link>
+                    {item.href === '/services' && services.map(service => (
+                      <Link key={service.href} href={service.href} prefetch={false}
+                        className="py-3 pl-7 text-sm text-main hover:bg-sky-50" onClick={() => setMobileOpen(false)}>
+                        {service.label}
+                      </Link>
+                    ))}
                   </div>
                 );
               })}
@@ -341,7 +371,7 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
               className="block w-full bg-primary-950 text-white text-center px-6 py-2.5  text-[0.85rem] font-bold hover:bg-primary-900 transition-colors"
               onClick={() => setMobileOpen(false)}
             >
-              Contact Now
+              {vi ? 'Liên hệ' : 'Contact us'}
             </Link>
           </div>
         </div>

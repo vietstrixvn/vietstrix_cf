@@ -948,27 +948,26 @@ p.description {
 /* ============================================================
    COOKIE CONSENT BANNER
    ============================================================ */
+html { scroll-padding-bottom: var(--cookie-space, 0px); }
+body:has(#cookie-consent-banner) { padding-bottom: var(--cookie-space, 0px); }
+
 .cookie-consent {
   position: fixed;
-  bottom: 1.25rem;
-  left: 1.25rem;
-  z-index: 9999;
+  z-index: 30;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  margin: auto;
+  width: min(89%, 1460px);
 }
 
 .cookie-consent > div {
-  width: 420px;
-  max-width: calc(100vw - 2.5rem);
-  border-radius: 1rem;
-  background: rgba(6, 50, 101, 0.92);
-  backdrop-filter: blur(20px) saturate(1.6);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  border: 1px solid rgba(53, 191, 255, 0.18);
-  box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.35),
-    0 0 0 1px rgba(53, 191, 255, 0.08) inset,
-    0 1px 0 rgba(255, 255, 255, 0.06) inset;
-  overflow: hidden;
   position: relative;
+  overflow: hidden;
+  border: 1px solid #bce5ff30;
+  border-radius: 9px;
+  background: #042554f5;
+  box-shadow: 0 7px 26px #00225435;
 }
 
 .cookie-consent__glow {
@@ -988,10 +987,10 @@ p.description {
 .cookie-consent__inner {
   position: relative;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 0.875rem;
-  padding: 1.25rem 1.5rem;
+  gap: 14px;
+  padding: 12px 18px;
 }
 
 .cookie-consent__row {
@@ -1028,106 +1027,47 @@ p.description {
   line-height: 1.3;
 }
 
+
 .cookie-consent__desc {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.65);
-  margin: 0;
-  line-height: 1.45;
+  font: 14px/1.4 var(--font-inter), Arial, sans-serif;
+  color: #eaf5ff;
 }
 
 .cookie-consent__actions {
   display: flex;
-  gap: 0.5rem;
-  justify-content: center;
-  width: 100%;
+  gap: 8px;
 }
 
 .cookie-consent__btn {
-  font-family: 'Tektur', sans-serif;
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 0.5rem 1.15rem;
-  border-radius: 0.5rem;
-  border: none;
-  cursor: pointer;
+  font: 600 14px 'Tektur', sans-serif;
+  padding: 0 18px;
+  min-height: 44px;
   white-space: nowrap;
-  transition: all 0.2s ease;
-  letter-spacing: 0.02em;
+  border: 1px solid #bce5ff88;
+  border-radius: 7px;
+  color: white;
+  cursor: pointer;
 }
 
-.cookie-consent__btn--decline {
-  background: transparent;
-  color: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+.cookie-consent__btn--decline:hover { background: #ffffff22; }
+.cookie-consent__btn--accept { background: #d7f2ff; color: #062f61; }
+.cookie-consent__btn--accept:hover { background: white; }
+
+@media (max-width: 1023px) {
+  .cookie-consent__icon { display: none; }
 }
 
-.cookie-consent__btn--decline:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
-.cookie-consent__btn--accept {
-  background: linear-gradient(135deg, #35bfff 0%, #007fff 100%);
-  color: #ffffff;
-  box-shadow:
-    0 2px 12px rgba(53, 191, 255, 0.35),
-    0 0 0 1px rgba(53, 191, 255, 0.15) inset;
-}
-
-.cookie-consent__btn--accept:hover {
-  background: linear-gradient(135deg, #5ed0ff 0%, #2d9cff 100%);
-  box-shadow:
-    0 4px 20px rgba(53, 191, 255, 0.45),
-    0 0 0 1px rgba(53, 191, 255, 0.2) inset;
-  transform: translateY(-1px);
-}
-
-.cookie-consent__btn--accept:active {
-  transform: translateY(0);
-}
-
-/* Responsive: stack on small screens */
-@media (max-width: 580px) {
+@media (max-width: 759px) {
+  body:has(#cookie-consent-banner) .scroll-top-control { display: none; }
   .cookie-consent {
-    bottom: 0.75rem;
-    left: 0.75rem;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    width: min(94%, 540px);
   }
-
-  .cookie-consent > div {
-    width: calc(100vw - 1.5rem);
-    border-radius: 0.875rem;
-  }
-
-  .cookie-consent__inner {
-    flex-wrap: wrap;
-    padding: 1rem 1.125rem;
-    gap: 0.75rem;
-  }
-
-  .cookie-consent__icon {
-    width: 36px;
-    height: 36px;
-  }
-
-  .cookie-consent__icon svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  .cookie-consent__text {
-    flex-basis: calc(100% - 52px);
-  }
-
-  .cookie-consent__actions {
-    width: 100%;
-    justify-content: flex-end;
-  }
-
-  .cookie-consent__btn {
-    font-size: 0.78rem;
-    padding: 0.45rem 1rem;
-  }
+  .cookie-consent__inner { flex-direction: column; gap: 7px; padding: 9px 12px; }
+  .cookie-consent__title { display: none; }
+  .cookie-consent__desc { font-size: 13px; }
+  .cookie-consent__actions { width: 100%; }
+  .cookie-consent__btn { flex: 1; }
 }
 
 /* Cookie Preferences Floating Trigger Button */

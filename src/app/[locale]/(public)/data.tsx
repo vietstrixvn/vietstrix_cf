@@ -21,10 +21,14 @@ interface HomePageProps {
 export default function HomePage({ posts, projects, mentions }: HomePageProps) {
   return (
     <div className="relative bg-white">
-      {/* Hero */}
-      <HeroSection />
-
-      <AboutEditorialSection />
+      <HeroSection projects={projects} />
+      <section id="projects" className="relative bg-white">
+        <ProjectsSection projects={projects} />
+      </section>
+      <AgentSection />
+      <section id="mentions" className="relative bg-white">
+        <MentionsSection mentions={mentions} />
+      </section>
       <section
         id="services"
         className="relative bg-white"
@@ -33,20 +37,10 @@ export default function HomePage({ posts, projects, mentions }: HomePageProps) {
         <ServicesAnimationSection />
       </section>
 
-      <AgentSection />
+      <AboutEditorialSection />
       <section id="our-value" className="relative">
         <OurValueSection />
         <PerformentSection />
-      </section>
-
-      <section id="projects" className="relative bg-white">
-        <ProjectsSection projects={projects} />
-      </section>
-      <section id="mentions" className="relative bg-white">
-        <MentionsSection mentions={mentions} />
-      </section>
-      <section id="blog" className="relative bg-white">
-        <BlogSection posts={posts} />
       </section>
 
       <section id="faq" className="relative bg-white">
@@ -55,6 +49,9 @@ export default function HomePage({ posts, projects, mentions }: HomePageProps) {
 
       <section id="cta" className="relative">
         <CTASection />
+      </section>
+      <section id="blog" className="relative bg-white">
+        <BlogSection posts={posts} />
       </section>
     </div>
   );

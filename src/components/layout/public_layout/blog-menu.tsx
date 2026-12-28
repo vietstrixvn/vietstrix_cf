@@ -41,7 +41,7 @@ export function BlogMenu({ groups, className }: { groups: BlogGroup[]; className
     };
   }, [open]);
 
-  if (!groups.length) return <Link href="/blogs" className={className}>Blog</Link>;
+  if (!groups.length) return <Link href="/blogs" className={className}>{vi ? 'Bài viết' : 'Blog'}</Link>;
 
   return (
     <div
@@ -51,7 +51,7 @@ export function BlogMenu({ groups, className }: { groups: BlogGroup[]; className
       onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
     >
       <div className={className}>
-        <Link href="/blogs" prefetch={false} onClick={() => setOpen(false)}>Blog</Link>
+        <Link href="/blogs" prefetch={false} onClick={() => setOpen(false)}>{vi ? 'Bài viết' : 'Blog'}</Link>
         <button ref={toggle} aria-expanded={open} aria-controls="blog-menu"
           aria-label={vi ? 'Danh mục blog' : 'Blog categories'}
           className="cursor-pointer p-2 -my-2 -mr-2" onClick={() => setOpen(!open)}>
@@ -120,7 +120,7 @@ export function MobileBlogMenu({ groups, close }: { groups: BlogGroup[]; close: 
   return (
     <div className="text-main [overflow-wrap:anywhere]">
       <div className="flex items-center">
-        <Link href="/blogs" prefetch={false} onClick={close} className="flex-1 p-3 font-medium">Blog</Link>
+        <Link href="/blogs" prefetch={false} onClick={close} className="flex-1 p-3 font-medium">{vi ? 'Bài viết' : 'Blog'}</Link>
         {!!groups.length && (
           <button aria-label={vi ? 'Danh mục blog' : 'Blog categories'} aria-expanded={expanded}
             onClick={() => expand(!expanded)} className="p-3">
