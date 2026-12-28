@@ -7,7 +7,8 @@ import { AnimatePresence, motion, useInView } from 'framer-motion';
 import { Facebook, Github, Linkedin, Mail } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { useRef } from 'react';
+import { Suspense, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, Input, Label, Textarea } from '../ui';
@@ -70,6 +71,9 @@ export function Monitor() {
 
 export function Contact() {
   const vi = useLocale() === 'vi';
+  const params = useSearchParams();
+  const [choice, setChoice] = useState<boolean>();
+  const agent = choice ?? (params.get('service') === 'ai-agent');
   const recaptchaRef = useRef<ReCAPTCHA>(null);
   const form = useForm<Omit<CreateContactDTO, 'captcha_token'>>({
     resolver: zodResolver(CreateContactSchema.omit({ captcha_token: true })),
@@ -89,6 +93,10 @@ export function Contact() {
   const onSubmit = async (data: Omit<CreateContactDTO, 'captcha_token'>) => {
     try {
       if (!siteKey) return;
+      if (agent && data.message.length > 989) {
+        toast.error(vi ? 'Vui lòng rút gọn tin nhắn còn 989 ký tự.' : 'Please limit your message to 989 characters.');
+        return;
+      }
       const recaptchaToken = recaptchaRef.current?.getValue();
 
       // Nếu chưa tích captcha thì chặn lại và thông báo
@@ -99,6 +107,7 @@ export function Contact() {
 
       const submitData: CreateContactDTO = {
         ...data,
+        message: agent ? '[AI Agent] ' + data.message : data.message,
         captcha_token: recaptchaToken,
       };
 
@@ -164,6 +173,10 @@ export function Contact() {
                   onSubmit={event => form.handleSubmit(onSubmit)(event)}
                   className="space-y-6"
                 >
+                  <label className="flex items-center gap-3 text-sm font-medium text-main">
+                    <input type="checkbox" className="size-5" checked={agent} onChange={e => setChoice(e.target.checked)} />
+                    {vi ? 'Tôi muốn tư vấn về AI Agent' : 'I’m interested in a custom AI agent'}
+                  </label>
                   {(
                     ['full_name', 'email', 'phone_number', 'message'] as const
                   ).map((field, index) => (
@@ -180,6 +193,7 @@ export function Contact() {
                       {field === 'message' ? (
                         <Textarea
                           id="message"
+                          maxLength={agent ? 989 : 1000}
                           placeholder={vi ? 'Tin nhắn' : 'Message'}
                           {...form.register('message')}
                           required
@@ -403,7 +417,9 @@ export function ContactForm() {
 
           {/* Right side - Contact form */}
 
-          <Contact />
+          <Suspense fallback={<div className="min-h-[600px]" />}>
+            <Contact />
+          </Suspense>
         </motion.div>
       </Container>
     </section>

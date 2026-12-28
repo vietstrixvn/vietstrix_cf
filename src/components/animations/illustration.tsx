@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useMotion } from '@/hooks/useMotion';
 
-type CardName = 'DevelopmentCard' | 'AiToCodeCard' | 'UxUiCard' | 'SystemCard'
+type CardName = 'AgentCard' | 'DevelopmentCard' | 'AiToCodeCard' | 'UxUiCard' | 'SystemCard'
   | 'MvpCard' | 'RedesignCard' | 'BlogCard' | 'ServiceCard' | 'ContactFormCard';
 
 const Card = dynamic(async () => {

@@ -15,9 +15,11 @@ export default function FAQSection() {
     setOpenIndex(openIndex === index ? null : index);
   };
 
-  const faqKeys = [1, 2, 3, 4, 5, 6];
+  const faqKeys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   const rows = [
+    { left: 7, right: 8, leftIdx: 6, rightIdx: 7 },
+    { left: 9, right: 10, leftIdx: 8, rightIdx: 9 },
     { left: 1, right: 2, leftIdx: 0, rightIdx: 1 },
     { left: 3, right: 4, leftIdx: 2, rightIdx: 3 },
     { left: 5, right: 6, leftIdx: 4, rightIdx: 5 },

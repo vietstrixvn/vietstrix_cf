@@ -13,6 +13,7 @@ import {
   DevelopmentCard,
   MvpCard,
   RedesignCard,
+  AgentCard,
   AiToCodeCard,
 } from '../animations/tech.animation';
 import { SectionTag } from '../customs/section-tag.custom';
@@ -123,6 +124,12 @@ export default function ServicesSection() {
       card: <DevelopmentCard isHovered={hoveredId === 1} />,
     },
     {
+      id: 7,
+      title: t('Services.agent'),
+      description: t('Services.agentDescription'),
+      card: <AgentCard isHovered={hoveredId === 7} />,
+    },
+    {
       id: 2,
       title: 'AI Design to Real Website',
       description: `${t('Services.step.q2')}`,
@@ -204,6 +211,11 @@ export default function ServicesSection() {
                   <p className="text-sm sm:text-base text-foreground/70 group-hover:text-white leading-relaxed transition-colors duration-150">
                     {service.description}
                   </p>
+                  {service.id === 7 && (
+                    <Link href="/services/ai-agent-development" className="mt-auto py-2 font-semibold text-main underline underline-offset-4 after:absolute after:inset-0 group-hover:text-white">
+                      {vi ? 'Khám phá AI Agent' : 'Explore AI agents'} ↗
+                    </Link>
+                  )}
                   {service.id === 1 && (
                     <Link
                       href="/services/custom-website-design"
@@ -219,7 +231,7 @@ export default function ServicesSection() {
         </div>
 
         {/* Bottom 3 services */}
-        <div className="mt-16 lg:mt-24 grid gap-12 md:grid-cols-3 sub-services-grid pb-24">
+        <div className="mt-16 lg:mt-24 grid gap-12 md:grid-cols-2 xl:grid-cols-4 sub-services-grid pb-24">
           {services.slice(3).map((service, index) => (
             <div
               key={service.id}

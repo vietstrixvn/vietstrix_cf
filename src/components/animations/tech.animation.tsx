@@ -2298,3 +2298,23 @@ export function AiToCodeCard({ isHovered }: { isHovered?: boolean }) {
     </motion.div>
   );
 }
+
+export function AgentCard({ isHovered }: { isHovered?: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 400 240" className="h-full w-full text-main group-hover:text-sky-300">
+      {[50,120,190].map((y,i) => (
+        <g key={y} fill="none" stroke="currentColor" strokeWidth="2">
+          <path d={`M65 ${y} C135 ${y} 105 120 160 120 M240 120 C295 120 265 ${y} 335 ${y}`}
+            strokeDasharray="5 5" className="motion-safe:transition-all duration-700" strokeDashoffset={isHovered ? -40 : 0} />
+          <rect x="25" y={y-20} width="40" height="40" rx="8" fill="white" />
+          <path d={`M35 ${y-5}h20 M35 ${y+3}h${10+i*4}`} />
+          <circle cx="350" cy={y} r="17" fill="white" />
+          <path d={`M342 ${y}l6 6 10 -12`} />
+        </g>
+      ))}
+      <circle cx="200" cy="120" r="63" fill="#38bdf8" fillOpacity=".12" />
+      <rect x="157" y="77" width="86" height="86" rx="21" fill="currentColor"/>
+      <text x="200" y="132" textAnchor="middle" fill="white" fontSize="34" fontWeight="bold">AI</text>
+    </svg>
+  );
+}

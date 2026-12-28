@@ -18,12 +18,24 @@ const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY?.trim();
 
 interface QuoteFormProps {
   locale: LocaleKey;
+  aiAgent?: boolean;
 }
 
 type QuoteFormFields = Omit<CreateContactDTO, 'captcha_token'>;
 
-export function QuoteForm({ locale }: QuoteFormProps) {
-  const t = copy[locale].quote.form;
+export function QuoteForm({ locale, aiAgent = false }: QuoteFormProps) {
+  const vi = locale === 'vi';
+  const base = copy[locale].quote.form;
+  const prefix = aiAgent ? '[AI Agent] ' : '';
+  const t = aiAgent ? {
+    ...base,
+    title: vi ? 'Nhận báo giá AI Agent' : 'Get an AI agent quote',
+    subtitle: vi ? 'Mô tả quy trình hiện tại và kết quả bạn muốn nhận.' : 'Describe your workflow and the outcome you need.',
+    messageLabel: vi ? 'Bạn muốn AI Agent làm gì? *' : 'What should your AI agent do? *',
+    messagePlaceholder: vi
+      ? 'Đội bán hàng nhận khoảng 50 yêu cầu mỗi ngày. Tôi muốn AI tra bảng giá và soạn báo giá để nhân viên duyệt.'
+      : 'Our sales team handles 50 inquiries a day. We need an agent to check prices and draft quotes for staff approval.',
+  } : base;
   const recaptchaRef = useRef<ReCAPTCHA>(null);
   const [captchaToken, setCaptchaToken] = useState<string>('');
   const [submitted, setSubmitted] = useState(false);
@@ -54,7 +66,7 @@ export function QuoteForm({ locale }: QuoteFormProps) {
       full_name: data.full_name.trim(),
       email: data.email.trim(),
       phone_number: data.phone_number.trim(),
-      message: data.message.trim(),
+      message: prefix + data.message.trim(),
       captcha_token: token,
     };
 
@@ -62,7 +74,7 @@ export function QuoteForm({ locale }: QuoteFormProps) {
       await addContactMutation.mutateAsync(payload);
       trackGenerateLead({
         lead_type: 'quote',
-        method: 'custom_website_design_form',
+        method: aiAgent ? 'ai_agent_form' : 'custom_website_design_form',
       });
       form.reset();
       setCaptchaToken('');
@@ -118,7 +130,7 @@ export function QuoteForm({ locale }: QuoteFormProps) {
       <form
         onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
         className="space-y-5"
-        noValidate
+        noValidate={!aiAgent}
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
@@ -127,6 +139,7 @@ export function QuoteForm({ locale }: QuoteFormProps) {
             </Label>
             <Input
               id="quote_full_name"
+              required={aiAgent}
               type="text"
               placeholder={t.namePlaceholder}
               {...form.register('full_name')}
@@ -145,6 +158,7 @@ export function QuoteForm({ locale }: QuoteFormProps) {
             </Label>
             <Input
               id="quote_phone_number"
+              required={aiAgent}
               type="tel"
               placeholder={t.phonePlaceholder}
               {...form.register('phone_number')}
@@ -164,6 +178,7 @@ export function QuoteForm({ locale }: QuoteFormProps) {
           </Label>
           <Input
             id="quote_email"
+            required={aiAgent}
             type="email"
             placeholder={t.emailPlaceholder}
             {...form.register('email')}
@@ -182,6 +197,8 @@ export function QuoteForm({ locale }: QuoteFormProps) {
           </Label>
           <Textarea
             id="quote_message"
+            required={aiAgent}
+            maxLength={1000 - prefix.length}
             placeholder={t.messagePlaceholder}
             {...form.register('message')}
             className="min-h-[120px] border-slate-200 focus-visible:border-blue-600"
@@ -198,6 +215,7 @@ export function QuoteForm({ locale }: QuoteFormProps) {
             <ReCAPTCHA
               ref={recaptchaRef}
               sitekey={siteKey}
+              size={aiAgent ? 'compact' : 'normal'}
               onChange={(token) => setCaptchaToken(token || '')}
               onExpired={() => setCaptchaToken('')}
             />

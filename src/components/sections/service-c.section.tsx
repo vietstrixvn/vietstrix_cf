@@ -16,7 +16,7 @@ export default function ServicesAnimationSection() {
   // Stable callback — only triggers setState when the computed index actually changes
   // This avoids ~60 React re-renders/sec during scroll when the index stays the same
   const handleProgress = useCallback((progress: number) => {
-    const newIndex = Math.min(Math.floor(progress * 6), 5);
+    const newIndex = Math.min(Math.floor(progress * 7), 6);
     if (newIndex !== lastIndexRef.current) {
       lastIndexRef.current = newIndex;
       setActiveIndex(newIndex);
@@ -35,6 +35,12 @@ export default function ServicesAnimationSection() {
       title: 'End-to-End Web Development',
       description: `${t('Services.step.q1')}`,
       card: 'DevelopmentCard' as const,
+    },
+    {
+      id: 7,
+      title: t('Services.agent'),
+      description: t('Services.agentDescription'),
+      card: 'AgentCard' as const,
     },
     {
       id: 2,
@@ -160,7 +166,7 @@ export default function ServicesAnimationSection() {
                       }`}
                   >
                     <span className="text-sm font-semibold uppercase tracking-wider text-secondary-500 mb-2">
-                      0{index + 1} . {service.id === 1 ? 'Development' : service.id === 2 ? 'AI Conversion' : service.id === 3 ? 'UI/UX Design' : service.id === 4 ? 'Optimization' : service.id === 5 ? 'MVP Phase' : 'Redesign'}
+                      0{index + 1} . {service.id === 7 ? 'AI Agents' : service.id === 1 ? 'Development' : service.id === 2 ? 'AI Conversion' : service.id === 3 ? 'UI/UX Design' : service.id === 4 ? 'Optimization' : service.id === 5 ? 'MVP Phase' : 'Redesign'}
                     </span>
                     <h3 className="text-3xl lg:text-4xl font-extrabold text-main mb-4 leading-tight">
                       {service.title}

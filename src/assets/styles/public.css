@@ -1320,3 +1320,7 @@ p.description {
     scroll-behavior: auto !important;
   }
 }
+
+@keyframes agent-step {
+  from { opacity: 0; transform: translateY(8px); }
+}

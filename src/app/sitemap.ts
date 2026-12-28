@@ -6,21 +6,22 @@ import { getPosts } from '@/libs/seo/getPosts';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://www.vietstrix.com';
 
-  const designPath = '/services/custom-website-design';
-  const designUrls = {
-    en: baseUrl + getLocalizedPath(designPath, 'en'),
-    vi: baseUrl + getLocalizedPath(designPath, 'vi'),
-  };
-
-  // Static pages
-  const staticRoutes: MetadataRoute.Sitemap = [
-    ...Object.values(designUrls).map(url => ({
+  const serviceRoutes = ['/services/custom-website-design', '/services/ai-agent-development'].flatMap(path => {
+    const languages = {
+      en: baseUrl + getLocalizedPath(path, 'en'),
+      vi: baseUrl + getLocalizedPath(path, 'vi'),
+    };
+    return Object.values(languages).map(url => ({
       url,
       lastModified: new Date(),
       changeFrequency: 'monthly' as const,
       priority: 0.9,
-      alternates: { languages: designUrls },
-    })),
+      alternates: { languages },
+    }));
+  });
+
+  const staticRoutes: MetadataRoute.Sitemap = [
+    ...serviceRoutes,
     {
       url: baseUrl,
       lastModified: new Date(),

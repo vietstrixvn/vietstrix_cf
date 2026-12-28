@@ -1,8 +1,9 @@
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { HeroBackground } from '@/components/animations/hero-background';
 
 export default function HeroSection() {
+  const vi = useLocale() === 'vi';
   const t = useTranslations('Page');
   return (
     <section className="home-hero min-h-screen bg-white relative overflow-clip flex items-center lg:items-end pb-8 lg:pb-16">
@@ -47,18 +48,18 @@ export default function HeroSection() {
                   className="inline-flex items-center justify-center px-6 py-3.5 bg-white hover:bg-white/95 border border-white transition-all duration-300 group"
                 >
                   <span className="font-bold uppercase tracking-[0.15em] text-xs sm:text-sm text-main">
-                    Contact Us
+                    {vi ? 'Liên hệ' : 'Contact Us'}
                   </span>
                 </Link>
 
-                <a
-                  href="#about"
+                <Link
+                  href="/services/ai-agent-development"
                   className="inline-flex items-center justify-center px-6 py-3.5 bg-transparent hover:bg-white/10 border border-white/50 hover:border-white transition-all duration-300 group"
                 >
                   <span className="font-bold uppercase tracking-[0.15em] text-xs sm:text-sm text-white">
-                    Explore
+                    AI Agents ↗
                   </span>
-                </a>
+                </Link>
               </div>
             </div>
           </div>

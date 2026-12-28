@@ -1,9 +1,9 @@
 {
   "Page": {
     "Hero": {
-      "titlePrefix": "Một website không chỉ là một sản phẩm số —",
-      "titleSuffix": "đó là bộ mặt thương hiệu của bạn trên Internet.",
-      "description": "Chúng mình thiết kế và xây dựng các website custom hiệu năng cao, giúp thương hiệu thể hiện bản sắc một cách rõ ràng và khác biệt."
+      "titlePrefix": "Vietstrix",
+      "titleSuffix": "Phần mềm và AI Agent cho doanh nghiệp",
+      "description": "Chúng tôi thiết kế website, xây dựng phần mềm và tích hợp AI vào công việc hằng ngày của đội ngũ bạn."
     },
     "Message": {
       "heading": "Khách hàng nói gì về Vietstrix",
@@ -112,7 +112,15 @@
         "q5": "Vietstrix có hỗ trợ sau khi dự án ra mắt không?",
         "a5": "Có. Tụi mình cung cấp các gói hỗ trợ, bảo trì và nâng cấp nhằm đảm bảo sản phẩm vận hành ổn định sau khi triển khai.",
         "q6": "Vietstrix phù hợp với những loại doanh nghiệp nào?",
-        "a6": "Tụi mình làm việc cùng startup, doanh nghiệp nhỏ và các đội ngũ đang cần xây dựng website hoặc sản phẩm số được thiết kế riêng theo mục tiêu kinh doanh của mình."
+        "a6": "Tụi mình làm việc cùng startup, doanh nghiệp nhỏ và các đội ngũ đang cần xây dựng website hoặc sản phẩm số được thiết kế riêng theo mục tiêu kinh doanh của mình.",
+        "q7": "Xây dựng AI Agent hết bao nhiêu?",
+        "a7": "Chi phí phụ thuộc vào số quy trình, nguồn dữ liệu và hệ thống cần kết nối. Khi tư vấn, Vietstrix sẽ tách chi phí triển khai ban đầu và chi phí sử dụng AI hằng tháng.",
+        "q8": "AI Agent được đọc dữ liệu nào?",
+        "a8": "Bạn chọn tài liệu, trường dữ liệu và quyền truy cập cho từng tác vụ. Ví dụ, agent soạn báo giá chỉ cần đọc bảng giá và thông tin đơn hàng.",
+        "q9": "Có thể kết nối AI Agent với CRM hiện tại không?",
+        "a9": "Có, nếu CRM hỗ trợ kết nối và bạn có quyền cấp truy cập. Vietstrix sẽ kiểm tra khả năng đọc, ghi dữ liệu trước khi đề xuất cách tích hợp.",
+        "q10": "Tôi có thể duyệt trước khi AI gửi tin nhắn không?",
+        "a10": "Có. Agent có thể lưu bản nháp để nhân viên kiểm tra, sửa và quyết định có gửi hay không."
       }
     },
     "Technical": {
@@ -252,7 +260,9 @@
       }
     },
     "Services": {
-      "description": "Tụi mình tạo ra trải nghiệm thân thiện, cá nhân hoá — rồi build và tối ưu để mọi thứ vận hành mượt và phát triển bền lâu.",
+      "description": "Từ website bán hàng đến AI Agent hỗ trợ chăm sóc khách hàng, Vietstrix xây dựng phần mềm theo cách doanh nghiệp bạn vận hành.",
+      "agent": "Xây dựng AI Agent theo yêu cầu",
+      "agentDescription": "Vietstrix kết nối AI với tài liệu và phần mềm bạn đang dùng. Bạn chọn việc AI được tự làm và việc cần người duyệt.",
       "step": {
         "q1": "Tụi mình thiết kế, phát triển và triển khai website hoàn chỉnh từ đầu — mang lại giải pháp nhanh, có khả năng mở rộng và sẵn sàng đưa vào vận hành.",
         "q2": "Tụi mình chuyển đổi các thiết kế tạo bởi AI (Midjourney, v0, Figma AI, v.v.) của bạn thành website thực tế tương thích tốt, mượt mà và chuẩn chỉnh.",

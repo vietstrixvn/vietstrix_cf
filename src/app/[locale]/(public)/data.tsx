@@ -6,6 +6,7 @@ import ProjectsSection from '@/components/sections/project.section';
 import BlogSection from '@/components/sections/post.section';
 import MentionsSection from '@/components/sections/mention.section';
 import FAQSection from '@/components/sections/faq.section';
+import AgentSection from '@/components/sections/agent.section';
 import CTASection from '@/components/sections/cta.section';
 import OurValueSection from '@/components/sections/our-value.section';
 import ServicesAnimationSection from '@/components/sections/service-c.section';
@@ -32,6 +33,7 @@ export default function HomePage({ posts, projects, mentions }: HomePageProps) {
         <ServicesAnimationSection />
       </section>
 
+      <AgentSection />
       <section id="our-value" className="relative">
         <OurValueSection />
         <PerformentSection />

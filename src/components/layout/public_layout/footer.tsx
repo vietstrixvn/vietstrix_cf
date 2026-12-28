@@ -12,6 +12,10 @@ export default function FooterSection() {
       title: 'End-to-End Web Development',
     },
     {
+      id: 6,
+      title: 'AI Agents',
+    },
+    {
       id: 2,
       title: 'Product Design & UI/UX',
     },
@@ -285,7 +289,7 @@ export default function FooterSection() {
                 {services.map((service) => (
                   <Link prefetch={false}
                     key={service.title}
-                    href={`/services`}
+                    href={service.id === 6 ? '/services/ai-agent-development' : '/services'}
                     className="text-main hover:underline text-sm font-normal leading-5  cursor-pointer hover:text-primary-600 transition-colors"
                   >
                     {service.title}

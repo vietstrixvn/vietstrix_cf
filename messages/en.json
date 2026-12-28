@@ -1,9 +1,9 @@
 {
   "Page": {
     "Hero": {
-      "titlePrefix": "A website is more than just a digital product —",
-      "titleSuffix": "it's your brand's face on the Internet.",
-      "description": "We design and build high-performance custom websites and digital experiences that align with your business goals."
+      "titlePrefix": "Vietstrix",
+      "titleSuffix": "Custom software and AI agents",
+      "description": "We build websites, develop software and integrate AI into your team’s daily work."
     },
     "Message": {
       "heading": "Hear from our customers",
@@ -115,7 +115,15 @@
         "q5": "Do you provide support after launch?",
         "a5": "Yes. We offer post-launch support, maintenance, and enhancement services to help ensure your product remains secure, stable, and up to date.",
         "q6": "Who do you typically work with?",
-        "a6": "We collaborate with startups, founders, small and medium-sized businesses, and organizations looking for tailored digital solutions that align with their business goals."
+        "a6": "We collaborate with startups, founders, small and medium-sized businesses, and organizations looking for tailored digital solutions that align with their business goals.",
+        "q7": "How much does a custom AI agent cost?",
+        "a7": "The estimate depends on the workflows, data sources and integrations you need. We quote setup and monthly AI usage separately.",
+        "q8": "Which data can the agent read?",
+        "a8": "You choose the documents, fields and permissions for each task. For example, an agent drafting a quote may only need a price list and order details.",
+        "q9": "Can you connect an agent to our CRM?",
+        "a9": "Yes, if your CRM supports integration and you can grant access. We check read and write permissions before proposing a setup.",
+        "q10": "Can we review messages before they go out?",
+        "a10": "Yes. An agent can save drafts for your team to check, edit and send."
       }
     },
     "Technical": {
@@ -255,7 +263,9 @@
       }
     },
     "Services": {
-      "description": "We create friendly, personalized experiences—then build and optimize everything to run smoothly and grow sustainably.",
+      "description": "From storefronts to AI agents for customer support, we build software around the way your team works.",
+      "agent": "Custom AI Agent Development",
+      "agentDescription": "We connect AI to your documents and software. You decide which tasks can run automatically and which need approval.",
       "step": {
         "q1": "We design, develop, and deploy complete websites from scratch — delivering fast, scalable, and production-ready solutions.",
         "q2": "We transform your AI-generated designs (from Midjourney, v0, Figma AI, etc.) into high-quality, pixel-perfect, and fully interactive websites.",

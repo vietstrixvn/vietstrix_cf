@@ -1,6 +1,7 @@
 import { WorkflowSection } from '@/components/pages/about/workflow.about';
 import { ServiceHeroSetion } from '@/components/pages/service/hero.service';
 import { OurStrengthCard } from '@/components/pages/service/our-strength.service';
+import AgentSection from '@/components/sections/agent.section';
 import CTASection from '@/components/sections/cta.section';
 import OurStrength from '@/components/sections/our-strength.section';
 import ServicesSection from '@/components/sections/service.section';
@@ -11,6 +12,7 @@ export default async function ServicePage() {
     <main className="relative bg-white">
       <ServiceHeroSetion />
       <ServicesSection />
+      <AgentSection />
       <WorkflowSection />
       <OurStrength />
 
