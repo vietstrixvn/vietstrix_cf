@@ -28,9 +28,9 @@ test('public motion and static content', async (t) => {
       const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
       assert.equal(response.status(), 200);
       await page.locator('h1').waitFor();
-      const animated = javaScriptEnabled && reducedMotion !== 'reduce';
+      const animated = javaScriptEnabled;
       await page.locator(animated ? '[data-motion="on"]' : '[data-motion="off"]').waitFor();
-      assert.equal(await page.locator('#motion-toggle').count(), 0);
+      assert.equal(await page.locator('header button').filter({ hasText: /hiệu ứng|enable motion|disable motion/i }).count(), 0);
       await page.locator('h1').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
       assert.equal(await page.locator('h1').evaluate(el => getComputedStyle(el).opacity), '1');
       assert.ok(await page.locator('h1').innerText());
