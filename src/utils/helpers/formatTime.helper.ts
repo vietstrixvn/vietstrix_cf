@@ -1,9 +1,16 @@
 import {
   differenceInHours,
   formatDistanceToNow,
-  format,
   isValid,
 } from 'date-fns';
+
+// Use the site's publication day and yyyy/MM/dd on both Vercel and the client.
+const publicationDate = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
 
 export function formatSmartDate(
   dateInput: string | Date | undefined | null
@@ -21,6 +28,6 @@ export function formatSmartDate(
   } else if (hoursAgo < 24) {
     return `${hoursAgo}h ago`;
   } else {
-    return format(date, 'yyyy/MM/dd');
+    return publicationDate.format(date);
   }
 }
