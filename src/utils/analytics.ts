@@ -34,12 +34,8 @@ export const pushToDataLayer = (data: Record<string, unknown>) => {
  * Update Google Consent Mode v2 status
  */
 export const updateGoogleConsent = (status: 'granted' | 'denied') => {
-  if (typeof window === 'undefined') return;
-  window.dataLayer = window.dataLayer || [];
-  function gtag(..._args: unknown[]) {
-    window.dataLayer?.push(arguments);
-  }
-  gtag('consent', 'update', {
+  if (typeof window === 'undefined' || window.location.hostname !== ANALYTICS_HOST) return;
+  window.gtag?.('consent', 'update', {
     analytics_storage: status,
     ad_storage: status,
     ad_user_data: status,

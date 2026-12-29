@@ -1,9 +1,10 @@
 import { notFound, permanentRedirect } from 'next/navigation';
+import { cache } from 'react';
 import { getPortfolioUrl } from '@/utils/portfolio-seo';
 import { getPostBySlug } from './getPosts';
 
 // Old language alternates reused slugs even when only one translation existed.
-export async function getPortfolioPage(slug: string, locale: string, type: 'blogs' | 'project', category?: string) {
+export const getPortfolioPage = cache(async (slug: string, locale: string, type: 'blogs' | 'project', category?: string) => {
   if (!slug || /[/?#\[\]]/.test(slug)) notFound();
   const other = locale === 'vi' ? 'en' : 'vi';
   const post = await getPostBySlug(slug, locale, type) ?? await getPostBySlug(slug, other, type);
@@ -13,4 +14,4 @@ export async function getPortfolioPage(slug: string, locale: string, type: 'blog
     permanentRedirect(new URL(getPortfolioUrl(post, post.lang)).pathname);
   }
   return post;
-}
+});
