@@ -4,9 +4,10 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const intlMiddleware = createMiddleware(routing);
 
-const botIntlMiddleware = createMiddleware({
+// A localized slug does not imply an equivalent URL in the other language.
+const contentMiddleware = createMiddleware({
   ...routing,
-  localeDetection: false,
+  alternateLinks: false,
 });
 
 export default function middleware(request: NextRequest) {
@@ -20,15 +21,12 @@ export default function middleware(request: NextRequest) {
     return NextResponse.redirect(url, 301);
   }
 
-  const userAgent = request.headers.get('user-agent') || '';
-
-  const isBot =
-    /facebookexternalhit|Twitterbot|Googlebot|bingbot|crawler|spider|bot/i.test(
-      userAgent
-    );
-
-  if (isBot) {
-    return botIntlMiddleware(request);
+  const { pathname } = request.nextUrl;
+  if (/\/(?:\[|%5b)(?:cate-slug|slug)(?:\]|%5d)(?:\/|$)/i.test(pathname)) {
+    return new NextResponse('Not Found', { status: 404 });
+  }
+  if (/^\/(?:(?:en|vi)\/)?(?:blogs|bai-viet|projects|du-an)\//.test(pathname)) {
+    return contentMiddleware(request);
   }
 
   return intlMiddleware(request);

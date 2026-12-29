@@ -1,10 +1,11 @@
 import { serializeJsonLd } from '@/utils/portfolio-seo';
 import { Metadata } from 'next';
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { generatePostMetadata } from '@/utils/metadata.utils';
 import ArticleDetail from './data';
 import { logError } from '@/utils';
-import { getPostBySlug, getPosts } from '@/libs/seo/getPosts';
+import { getPosts } from '@/libs/seo/getPosts';
+import { getPortfolioPage } from '@/libs/seo/portfolio-page';
 
 export const dynamicParams = true;
 
@@ -29,30 +30,11 @@ export default async function PostPage({
 }: {
   params: Promise<{ locale: string; 'cate-slug': string; slug: string }>;
 }) {
-  const { locale, slug } = await params;
+  const { locale, slug, 'cate-slug': category } = await params;
   setRequestLocale(locale);
 
-  if (!slug || slug === '[slug]' || slug === '%5Bslug%5D') {
-    notFound();
-  }
-
+  const post = await getPortfolioPage(slug, locale, 'blogs', category);
   try {
-    const post = await getPostBySlug(slug, locale, 'blogs');
-
-    if (!post) {
-      notFound();
-    }
-
-    // Redirect permanently if the post's language does not match the URL's locale context
-    if (post.lang && post.lang !== locale) {
-      const categorySlug = post.category?.slug || 'tin-tuc';
-      if (post.lang === 'vi') {
-        permanentRedirect(`/vi/bai-viet/${categorySlug}/${post.slug}`);
-      } else {
-        permanentRedirect(`/blogs/${categorySlug}/${post.slug}`);
-      }
-    }
-
     // Fetch recent posts from same category using the cached helper
     const { posts: recentPosts } = await getPosts({
       page: 1,

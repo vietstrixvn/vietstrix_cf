@@ -1,126 +1,68 @@
-import { getLocalizedPath } from '@/constants/appInfos';
 import type { MetadataRoute } from 'next';
+import { endpoints, handleAPI } from '@/apis';
+import { appInfo, getLocalizedPath } from '@/constants/appInfos';
 import { portfolioSitemapEntry, type PortfolioSEOContent } from '@/utils/portfolio-seo';
-import { getPosts } from '@/libs/seo/getPosts';
+
+export const revalidate = 300;
+
+type PortfolioPage = {
+  results: (PortfolioSEOContent & { id: string })[];
+  pagination: { has_next: boolean };
+};
+
+async function portfolioRoutes(type: 'blogs' | 'project', lang: 'en' | 'vi') {
+  const entries: MetadataRoute.Sitemap = [];
+  let cursor = '';
+
+  // Let ISR retain the last complete sitemap if any page fails.
+  for (;;) {
+    const { data } = await handleAPI<{ data: PortfolioPage }>(endpoints.cms.portfolios.list, 'GET', {
+      type, lang, status: 'show', page_size: 100, cursor: cursor || undefined,
+    });
+    if (!Array.isArray(data?.results) || typeof data.pagination?.has_next !== 'boolean') {
+      throw new Error('Invalid portfolio page in sitemap');
+    }
+    for (const post of data.results) {
+      if (!post.slug || (post.lang && post.lang !== lang) || post.type !== type) continue;
+      const entry = portfolioSitemapEntry(post, lang, appInfo.domain);
+      if (entry) entries.push(entry);
+    }
+    if (!data.pagination.has_next) return entries;
+
+    // The API orders by descending ID. Its numeric next_cursor loses precision in JS.
+    const lastId = data.results.at(-1)?.id;
+    if (!lastId || !/^\d+$/.test(lastId) || (cursor && BigInt(lastId) >= BigInt(cursor))) {
+      throw new Error('Invalid portfolio cursor in sitemap');
+    }
+    cursor = lastId;
+  }
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://www.vietstrix.com';
-
-  const serviceRoutes = ['/services/custom-website-design', '/services/ai-agent-development'].flatMap(path => {
-    const languages = {
-      en: baseUrl + getLocalizedPath(path, 'en'),
-      vi: baseUrl + getLocalizedPath(path, 'vi'),
-    };
-    return Object.values(languages).map(url => ({
-      url,
-      lastModified: new Date(),
-      changeFrequency: 'monthly' as const,
-      priority: 0.9,
-      alternates: { languages },
+  const pages = [
+    ['/', 'daily', 1],
+    ['/about-us', 'weekly', 0.8],
+    ['/services', 'weekly', 0.8],
+    ['/services/ai-agent-development', 'monthly', 0.9],
+    ['/services/custom-website-design', 'monthly', 0.9],
+    ['/projects', 'weekly', 0.8],
+    ['/blogs', 'daily', 0.7],
+    ['/contact-us', 'monthly', 0.6],
+  ] as const;
+  const staticRoutes = pages.flatMap(([path, changeFrequency, priority]) => {
+    const en = appInfo.domain + getLocalizedPath(path, 'en');
+    const vi = appInfo.domain + getLocalizedPath(path, 'vi');
+    return [en, vi].map(url => ({
+      url, changeFrequency, priority, alternates: { languages: { en, vi } },
     }));
   });
 
-  const staticRoutes: MetadataRoute.Sitemap = [
-    ...serviceRoutes,
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1.0,
-      alternates: {
-        languages: {
-          en: baseUrl,
-          vi: `${baseUrl}/vi`,
-        },
-      },
-    },
-    {
-      url: `${baseUrl}/about-us`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-      alternates: {
-        languages: {
-          en: `${baseUrl}/about-us`,
-          vi: `${baseUrl}/vi/gioi-thieu`,
-        },
-      },
-    },
-    {
-      url: `${baseUrl}/services`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.9,
-      alternates: {
-        languages: {
-          en: `${baseUrl}/services`,
-          vi: `${baseUrl}/vi/dich-vu`,
-        },
-      },
-    },
-    {
-      url: `${baseUrl}/projects`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-      alternates: {
-        languages: {
-          en: `${baseUrl}/projects`,
-          vi: `${baseUrl}/vi/du-an`,
-        },
-      },
-    },
-    {
-      url: `${baseUrl}/blogs`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.7,
-      alternates: {
-        languages: {
-          en: `${baseUrl}/blogs`,
-          vi: `${baseUrl}/vi/bai-viet`,
-        },
-      },
-    },
-    {
-      url: `${baseUrl}/contact-us`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.6,
-      alternates: {
-        languages: {
-          en: `${baseUrl}/contact-us`,
-          vi: `${baseUrl}/vi/lien-he`,
-        },
-      },
-    },
-  ];
-
-  try {
-    // Dynamic blog posts
-    const [blogsEn, blogsVi, projectsEn, projectsVi] = await Promise.all([
-      getPosts({ type: 'blogs', pageSize: 1000, lang: 'en' }),
-      getPosts({ type: 'blogs', pageSize: 1000, lang: 'vi' }),
-      getPosts({ type: 'project', pageSize: 1000, lang: 'en' }),
-      getPosts({ type: 'project', pageSize: 1000, lang: 'vi' }),
-    ]);
-
-    const routes = [
-      [blogsEn?.posts || [], 'en'],
-      [blogsVi?.posts || [], 'vi'],
-      [projectsEn?.posts || [], 'en'],
-      [projectsVi?.posts || [], 'vi'],
-    ] as const;
-    const contentRoutes: MetadataRoute.Sitemap = routes.flatMap(([posts, locale]) =>
-      posts.flatMap((post: PortfolioSEOContent) => {
-        const entry = portfolioSitemapEntry(post, locale, baseUrl);
-        return entry ? [entry] : [];
-      })
-    );
-
-    return [...staticRoutes, ...contentRoutes];
-  } catch (error) {
-    console.error('Error generating sitemap:', error);
-    return staticRoutes;
-  }
+  const content = await Promise.all([
+    portfolioRoutes('blogs', 'en'),
+    portfolioRoutes('blogs', 'vi'),
+    portfolioRoutes('project', 'en'),
+    portfolioRoutes('project', 'vi'),
+  ]);
+  const entries = [...staticRoutes, ...content.flat()];
+  return Array.from(new Map(entries.map(entry => [entry.url, entry])).values());
 }

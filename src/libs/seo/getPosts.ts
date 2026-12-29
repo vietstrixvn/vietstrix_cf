@@ -1,5 +1,6 @@
 import { endpoints, handleAPI } from '@/apis';
 import { logError } from '@/utils';
+import { CodeNotFound, CodePostNotFound, CodePortfolioNotFound } from '@/utils/helpers/code.helper';
 import { unstable_cache } from 'next/cache';
 
 interface GetPostsOptions {
@@ -110,8 +111,9 @@ export const getPostBySlug = async (
       tags: ['posts', `post-${slug}`],
     }
   )().catch((error) => {
-    logError('[getPostBySlug] Error fetching post by slug:', error);
-    return null;
+    // Only a genuine miss should trigger the other-language lookup.
+    if ([CodeNotFound, CodePostNotFound, CodePortfolioNotFound].includes(error?.code)) return null;
+    throw error;
   });
 };
 

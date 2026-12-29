@@ -14,6 +14,7 @@ import { Toaster } from 'sonner';
 import { Inter } from 'next/font/google';
 import ReactQueryProvider from '@/contexts/react-query.context';
 import CookieConsent from '@/components/cookies/cookie-consent';
+import { ANALYTICS_HOST, GTM_ID } from '@/utils/analytics';
 
 export const metadata = siteMetadata;
 export const viewport = siteViewport;
@@ -43,8 +44,6 @@ export default async function LocaleLayout({
         <meta property="fb:app_id" content="939394498693137" />
         <link rel="preconnect" href="https://hcm03.vstorage.vngcloud.vn" />
         <link rel="dns-prefetch" href="https://hcm03.vstorage.vngcloud.vn" />
-        <link rel="preconnect" href="https://www.googletagmanager.com" />
-        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <JsonLd />
       </head>
       <body className={`antialiased ${inter.variable}`} suppressHydrationWarning>
@@ -71,22 +70,24 @@ export default async function LocaleLayout({
           strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `
-              (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+              (function(w,d,s,l,i){
+              if(w.location.hostname !== '${ANALYTICS_HOST}') return;
+              w[l]=w[l]||[];w[l].push({'gtm.start':
               new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
               j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-              })(window,document,'script','dataLayer','GTM-W9HJ7NXD');
+              })(window,document,'script','dataLayer','${GTM_ID}');
             `,
           }}
         />
-        <noscript>
+        {process.env.VERCEL_ENV === 'production' && <noscript>
           <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-W9HJ7NXD"
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
             height="0"
             width="0"
             style={{ display: 'none', visibility: 'hidden' }}
           />
-        </noscript>
+        </noscript>}
         <LoadingProvider>
           <MobileProvider>
             <ReactQueryProvider>

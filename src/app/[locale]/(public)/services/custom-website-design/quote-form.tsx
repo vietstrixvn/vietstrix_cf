@@ -8,7 +8,6 @@ import { toast } from 'sonner';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { CreateContactDTO, CreateContactSchema } from '@/types/portfolio';
 import { useCreateContact } from '@/hooks/contact/useContact';
-import { trackGenerateLead } from '@/utils/analytics';
 import { logError } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Textarea } from '@/components/ui';
@@ -50,7 +49,7 @@ export function QuoteForm({ locale, aiAgent = false }: QuoteFormProps) {
     },
   });
 
-  const addContactMutation = useCreateContact();
+  const addContactMutation = useCreateContact(aiAgent ? 'ai_agent_form' : 'custom_website_design_form');
   const isLoading = addContactMutation.isPending;
 
   const onSubmit = async (data: QuoteFormFields) => {
@@ -72,10 +71,6 @@ export function QuoteForm({ locale, aiAgent = false }: QuoteFormProps) {
 
     try {
       await addContactMutation.mutateAsync(payload);
-      trackGenerateLead({
-        lead_type: 'quote',
-        method: aiAgent ? 'ai_agent_form' : 'custom_website_design_form',
-      });
       form.reset();
       setCaptchaToken('');
       recaptchaRef.current?.reset();

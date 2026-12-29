@@ -87,7 +87,7 @@ export function Contact() {
 
   const containerRef = useRef(null);
   const isInView = useInView(containerRef, { once: true, amount: 0.1 });
-  const addContactMutation = useCreateContact();
+  const addContactMutation = useCreateContact(agent ? 'ai_agent_contact_form' : 'contact_form');
   const isLoading = addContactMutation.isPending;
 
   const onSubmit = async (data: Omit<CreateContactDTO, 'captcha_token'>) => {
@@ -115,11 +115,7 @@ export function Contact() {
         delete submitData.post_id;
       }
 
-      const result = await addContactMutation.mutateAsync(submitData);
-
-      if (result) {
-        window.gtag?.('event', 'generate_lead');
-      }
+      await addContactMutation.mutateAsync(submitData);
 
       form.reset();
       recaptchaRef.current?.reset();

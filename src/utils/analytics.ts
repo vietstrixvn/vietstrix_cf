@@ -3,15 +3,11 @@
  * Single Source of Truth for tracking across vietstrix.com
  */
 
-export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || 'GTM-W9HJ7NXD';
+export const ANALYTICS_HOST = 'www.vietstrix.com';
+export const GTM_ID = 'GTM-W9HJ7NXD';
+export const GA4_ID = 'G-QLE41CQ8TP';
 
-export interface LeadEventParams {
-  lead_type?: 'contact' | 'consultation' | 'quote';
-  method?: string;
-  value?: number;
-  currency?: string;
-  [key: string]: unknown;
-}
+export type LeadMethod = 'contact_form' | 'ai_agent_contact_form' | 'ai_agent_form' | 'custom_website_design_form';
 
 export interface BadgeClickParams {
   badge_name: 'clutch' | 'goodfirms' | string;
@@ -29,7 +25,7 @@ export interface CtaClickParams {
  * Safely push an event to window.dataLayer
  */
 export const pushToDataLayer = (data: Record<string, unknown>) => {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || window.location.hostname !== ANALYTICS_HOST) return;
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push(data);
 };
@@ -54,13 +50,18 @@ export const updateGoogleConsent = (status: 'granted' | 'denied') => {
 /**
  * Track lead generation event (GA4 Standard Event: generate_lead)
  */
-export const trackGenerateLead = (params: LeadEventParams = {}) => {
-  pushToDataLayer({
-    event: 'generate_lead',
-    event_category: 'Lead',
-    event_label: params.lead_type || 'contact',
-    ...params,
-  });
+export const trackGenerateLead = (method: LeadMethod) => {
+  if (typeof window === 'undefined' || window.location.hostname !== ANALYTICS_HOST) return;
+  try {
+    window.gtag?.('event', 'generate_lead', {
+      send_to: GA4_ID,
+      method,
+      lead_type: method.endsWith('contact_form') ? 'contact' : 'quote',
+      form_language: window.location.pathname.startsWith('/vi/') ? 'vi' : 'en',
+    });
+  } catch {
+    // A blocked tag must not turn a saved contact into a failed submission.
+  }
 };
 
 /**

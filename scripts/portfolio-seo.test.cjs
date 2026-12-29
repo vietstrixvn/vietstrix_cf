@@ -5,7 +5,7 @@ const path = require('node:path');
 const ts = require('typescript');
 
 const sourceRoot = path.resolve(__dirname, '../src');
-let currentPost;
+let currentPost, portfolioPage;
 const invalidated = [];
 const loaded = new Map();
 function loadModule(filename) {
@@ -15,6 +15,12 @@ function loadModule(filename) {
   }).outputText;
   const module = { exports: {} };
   const localRequire = (name) => {
+    if (name === '@/apis') return {
+      endpoints: { cms: { portfolios: { list: '/portfolios' } } },
+      handleAPI: async (_, method, params) => ({ data: portfolioPage(params) }),
+    };
+    if (name === '@/constants/appInfos') return loadModule(path.join(sourceRoot, 'constants/appInfos.ts'));
+    if (name === '@/utils/portfolio-seo') return helpers;
     if (name === 'next/cache') return { revalidateTag: (tag) => invalidated.push(tag), revalidatePath: () => {} };
     if (name === 'next/server') return { NextResponse: { json: (body, init) => ({ body, status: init?.status ?? 200 }) } };
     if (name === '@/libs/seo/getPosts') return { getPostBySlug: async () => currentPost };
@@ -111,4 +117,33 @@ test('revalidation rejects missing configuration and wrong secrets', async () =>
     if (previous === undefined) delete process.env.NEXT_PUBLIC_REVALIDATE_SECRET;
     else process.env.NEXT_PUBLIC_REVALIDATE_SECRET = previous;
   }
+});
+
+test('sitemap includes new articles, both locales and precise pagination, or rejects an incomplete refresh', async () => {
+  const sitemap = loadModule(path.join(sourceRoot, 'app/sitemap.ts'));
+  assert.equal(sitemap.revalidate, 300);
+  const id = '923755075816394753';
+  portfolioPage = ({ type, lang, cursor }) => {
+    if (type !== 'blogs' || lang !== 'vi') return { results: [], pagination: { has_next: false } };
+    if (cursor) assert.equal(cursor, id);
+    const slug = cursor ? 'unitree-go2' : 'ben-trong-go2';
+    return {
+      results: [
+        { ...legacy, lang, id, slug, category: { slug: 'unitree-go2' } },
+        { ...legacy, id, slug: 'wrong-language' },
+        { ...legacy, lang, id, slug, category: { slug: 'unitree-go2' } },
+      ],
+      pagination: { has_next: !cursor, next_cursor: Number(id) },
+    };
+  };
+  const urls = (await sitemap.default()).map(entry => entry.url);
+  assert.equal(urls.length, 18);
+  assert.equal(new Set(urls).size, 18);
+  for (const path of ['/services/ai-agent-development', '/vi/dich-vu/xay-dung-ai-agent', '/blogs', '/vi/bai-viet', '/vi/bai-viet/unitree-go2/ben-trong-go2', '/vi/bai-viet/unitree-go2/unitree-go2']) {
+    assert.ok(urls.includes('https://www.vietstrix.com' + path));
+  }
+  portfolioPage = () => ({ results: [] });
+  await assert.rejects(sitemap.default(), /Invalid portfolio page/);
+  portfolioPage = () => ({ results: [{ ...legacy, id }], pagination: { has_next: true } });
+  await assert.rejects(sitemap.default(), /Invalid portfolio cursor/);
 });

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { generatePostMetadata } from '@/utils/metadata.utils';
 import ArticleDetail from './data';
 import { logError } from '@/utils';
-import { getPostBySlug } from '@/libs/seo/getPosts';
+import { getPortfolioPage } from '@/libs/seo/portfolio-page';
 
 // Generate static params for ISR
 import { endpoints, handleAPI } from '@/apis';
@@ -51,17 +51,8 @@ export default async function PostPage({
   const { locale, slug } = await params;
   setRequestLocale(locale);
 
-  if (!slug || slug === '[slug]' || slug === '%5Bslug%5D') {
-    notFound();
-  }
-
+  const post = await getPortfolioPage(slug, locale, 'project');
   try {
-    const post = await getPostBySlug(slug, locale, 'project');
-
-    if (!post) {
-      notFound();
-    }
-
     const { generateArticleJsonLd } = await import('@/utils/metadata.utils');
     const { generateBreadcrumbJsonLd } =
       await import('@/utils/breadcrumb.utils');

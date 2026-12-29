@@ -38,6 +38,13 @@ const nextConfig: NextConfig = {
 		contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
 	},
 
+	async redirects() {
+		return [
+			{ source: '/contact', destination: '/contact-us', permanent: true },
+			{ source: '/vi/contact', destination: '/vi/lien-he', permanent: true },
+		];
+	},
+
 	async rewrites() {
 		// Use environment variable for API URL
 		const apiUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:8080';
