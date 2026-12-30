@@ -12,8 +12,8 @@ type Props = { params: Promise<{ locale: string }> };
 const path = '/services/ai-agent-development';
 const meta = {
   vi: {
-    title: 'Xây dựng AI Agent theo yêu cầu cho doanh nghiệp',
-    description: 'Vietstrix xây dựng AI Agent cho marketing, bán hàng, chăm sóc khách hàng và vận hành. Xem hội thoại mẫu, cách tích hợp CRM, phân quyền và dự toán chi phí.',
+    title: 'Dịch vụ xây dựng AI Agent theo yêu cầu cho doanh nghiệp',
+    description: 'Vietstrix tích hợp AI Agent với CRM và phần mềm quản lý đơn hàng. Xem ví dụ xử lý yêu cầu đổi hàng, cách phân quyền và các khoản phí triển khai.',
   },
   en: {
     title: 'Custom AI Agent Development for Businesses',
@@ -82,10 +82,11 @@ export default async function AgentPage({params}: Props) {
   const faq = vi ? [
     ['AI Agent khác chatbot như thế nào?', 'Chatbot là giao diện trò chuyện. AI Agent có thể dùng công cụ để thực hiện nhiều bước, chẳng hạn tra đơn, đối chiếu chính sách rồi soạn phản hồi. Bạn có thể dùng agent ngay trong chatbot hiện có nếu hệ thống hỗ trợ tích hợp.'],
     ['Tôi có cần huấn luyện mô hình AI riêng không?', 'Thông thường bạn có thể bắt đầu với một mô hình có sẵn. Vietstrix cấu hình hướng dẫn, nguồn tra cứu và quyền gọi công cụ theo nghiệp vụ của bạn.'],
-    ['AI Agent có thể kết nối phần mềm hiện tại không?', 'Vietstrix kiểm tra API, cơ chế xác thực và quyền đọc, ghi của từng hệ thống. Nếu chưa có API, có thể thử trước trên tệp dữ liệu mẫu và đánh giá riêng cách đồng bộ.'],
+    ['Có thể tích hợp AI vào CRM hiện tại của doanh nghiệp không?', 'Vietstrix kiểm tra API của CRM, cách xác thực và quyền đọc, ghi của từng tài khoản. Ví dụ, bạn có thể cho phép AI Agent đọc lịch sử mua hàng và soạn phản hồi nhưng chỉ nhân viên mới được cập nhật hồ sơ khách hàng. Nếu CRM chưa có API, hai bên có thể thử trên tệp dữ liệu mẫu trước khi chọn cách đồng bộ.'],
     ['Ai được xem dữ liệu và duyệt hành động?', 'Bạn xác định nguồn, trường dữ liệu và thao tác được phép. Trước khi dùng dữ liệu thật, hai bên thống nhất dữ liệu gửi tới nhà cung cấp mô hình, thời gian lưu và các bước cần duyệt như gửi email, đổi đơn hoặc chi ngân sách.'],
-    ['Chi phí và thời gian triển khai tính thế nào?', 'Phạm vi phụ thuộc vào số quy trình, chất lượng dữ liệu, hệ thống cần kết nối và yêu cầu kiểm thử. Sau khảo sát, Vietstrix đề xuất lịch triển khai, tách phí xây dựng ban đầu khỏi phí mô hình, hạ tầng và hỗ trợ định kỳ.'],
-    ['Cần chuẩn bị gì cho buổi tư vấn?', 'Hãy chọn một việc lặp lại, ước tính số lượt mỗi tháng và chuẩn bị vài ví dụ đã ẩn thông tin cá nhân. Bạn chưa cần cấp quyền hệ thống hoặc gửi dữ liệu khách hàng.'],
+    ['Chi phí xây dựng AI Agent gồm những khoản nào?', 'Vietstrix báo riêng phí triển khai ban đầu và phí vận hành. Phí ban đầu gồm khảo sát quy trình, chuẩn hóa dữ liệu, kết nối phần mềm và kiểm thử. Chi phí hằng tháng phụ thuộc vào số lượt xử lý, mô hình AI, hạ tầng và mức hỗ trợ bạn cần.'],
+    ['Mất bao lâu để đưa AI Agent vào sử dụng?', 'Thời gian phụ thuộc vào dữ liệu và số hệ thống cần kết nối. Ví dụ, nếu mỗi kho dùng một mã khác nhau cho cùng một sản phẩm, hai bên cần đối chiếu mã trước khi thử tính năng tra tồn kho. Sau khảo sát, Vietstrix đề xuất lịch chạy thử, kiểm tra kết quả và bàn giao.'],
+    ['Tôi cần chuẩn bị gì khi thuê Vietstrix xây dựng AI Agent?', 'Hãy chọn một việc lặp lại, ước tính số lượt mỗi tháng và chuẩn bị vài ví dụ đã ẩn thông tin cá nhân. Bạn chưa cần cấp quyền hệ thống hoặc gửi dữ liệu khách hàng.'],
   ] : [
     ['How is an AI agent different from a chatbot?', 'A chatbot is a conversation interface. An agent can use tools to look up an order, check the exchange policy and draft a reply. It can work inside your existing chatbot if integrations are supported.'],
     ['Do I need to train my own AI model?', 'Most teams can start with an existing model. We configure instructions, retrieval sources and tool permissions around your business rules.'],
@@ -133,8 +134,8 @@ export default async function AgentPage({params}: Props) {
     <section className="va-wrap va-block va-split">
       <div>
         <div className="va-label">02 / Vietstrix</div>
-        <h2>{vi?'Vietstrix xây dựng những gì?':'What does Vietstrix build?'}</h2>
-        <p>{vi?'Vietstrix là đội ngũ phát triển phần mềm tại TP.HCM. Chúng tôi xây dựng website, ứng dụng và AI Agent theo yêu cầu, từ giao diện nhân viên sử dụng đến phần kết nối dữ liệu phía sau.':'Vietstrix is a software team based in Ho Chi Minh City. We build custom websites, applications and AI agents, from the interface your staff use to the integrations behind it.'}</p>
+        <h2>{vi?'Dịch vụ phát triển AI Agent theo yêu cầu':'What does Vietstrix build?'}</h2>
+        <p>{vi?'Đội ngũ Vietstrix tại TP.HCM xây dựng AI Agent theo quy trình của doanh nghiệp. Ví dụ, khi khách muốn đổi cỡ áo, AI Agent có thể tra đơn, kiểm tra hạn đổi và xem kho còn cỡ khách cần hay không. Nhân viên xem lại câu trả lời do AI soạn trước khi gửi cho khách.':'Vietstrix is a software team based in Ho Chi Minh City. We build custom websites, applications and AI agents, from the interface your staff use to the integrations behind it.'}</p>
         <Link href="/about-us">{vi?'Tìm hiểu về Vietstrix':'About Vietstrix'} <ArrowUpRight size={18}/></Link>
       </div>
       <ol>{steps.map(([name,description],i)=><li key={name}><span>0{i+1}</span><div><h3>{name}</h3><p>{description}</p></div></li>)}</ol>
@@ -148,7 +149,7 @@ export default async function AgentPage({params}: Props) {
         <div>
           <div className="va-label">04 / {vi ? 'Tư vấn và báo giá' : 'Consultation and quote'}</div>
           <h2>{vi ? 'Bạn muốn AI Agent hỗ trợ việc gì?' : 'What would you like your agent to handle?'}</h2>
-          <p>{vi ? 'Hãy kể cho Vietstrix về một công việc đội ngũ bạn thường làm. Chúng tôi sẽ trao đổi trực tiếp để xác định phạm vi và chi phí triển khai.' : 'Tell Vietstrix about a recurring task. We’ll review it with you to scope the work and estimate costs.'}</p>
+          <p>{vi ? 'Để nhận báo giá, hãy mô tả công việc, phần mềm bạn đang dùng và số yêu cầu mỗi tháng. Ví dụ, “Đội bán hàng soạn khoảng 200 báo giá mỗi tháng. Tôi muốn AI lấy dữ liệu từ CRM và soạn bản nháp để nhân viên duyệt.”' : 'Tell Vietstrix about a recurring task. We’ll review it with you to scope the work and estimate costs.'}</p>
           <h3>{vi ? 'Nội dung buổi tư vấn' : 'What we’ll cover'}</h3>
           <ul>
             {(vi ? [
