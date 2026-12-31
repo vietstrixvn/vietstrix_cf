@@ -1,5 +1,8 @@
 export type LocaleKey = 'vi' | 'en';
 
+export const projectImagesBase =
+  'https://hcm03.vstorage.vngcloud.vn/v1/AUTH_161cb0839cf746f991ab035d9a50a0b6/vietstrix-team/vietstrix/vietstrix/project/';
+
 export type PackageId = 'landing-page' | 'brand-service' | 'redesign-build';
 
 export const copy = {

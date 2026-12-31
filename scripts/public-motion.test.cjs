@@ -43,8 +43,20 @@ test('public motion and static content', async (t) => {
         assert.equal(await page.locator('.service-list h3:visible').count(), 7);
       } else {
         await page.locator('.pin-spacer .service-stack').waitFor();
-        await page.evaluate(() => window.scrollTo(0, 350));
-        await page.waitForFunction(() => getComputedStyle(document.querySelector('.hero-background')).maskPosition !== '0% 0%');
+        await page.evaluate(() => window.scrollTo(0, 240));
+        await page.waitForFunction(() => {
+          const pixels = Array.from(document.querySelectorAll('.home-hero > svg path'), p => getComputedStyle(p).opacity);
+          return pixels.includes('1') && pixels.includes('0');
+        });
+        await page.evaluate(() => window.scrollTo(0, 600));
+        await page.waitForFunction(() => {
+          const svg = document.querySelector('.home-hero > svg');
+          const paths = Array.from(svg.querySelectorAll('path'));
+          const gap = document.querySelector('#examples-heading').getBoundingClientRect().top - svg.getBoundingClientRect().bottom;
+          // The last row still needs a blue opening after the white tiles settle.
+          return gap <= 36 && paths.every(path => getComputedStyle(path).opacity === '1') &&
+            !paths.some(path => path.isPointInFill(new DOMPoint(17.5, 4.5)));
+        });
         for (const pixels of await page.locator('.hero-background canvas').evaluateAll(
           list => list.map(canvas => canvas.width * canvas.height)
         )) assert.ok(pixels <= 2010000);
@@ -113,16 +125,27 @@ test('guest can explore projects and continue the sales example', async t => {
       await next.click();
       assert.notEqual(await work.getAttribute('href'), before);
     }
-    await page.locator('.hero-buttons a[href="#examples"]').click();
-    await page.waitForFunction(() => document.querySelector('#examples-heading').getBoundingClientRect().top < innerHeight);
-    await page.waitForFunction(() => window.scrollY > 100);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('.hero-buttons a[href$="#examples"]').click();
+    await page.waitForFunction(() => {
+      const top = document.querySelector('#examples').getBoundingClientRect().top;
+      return top > 150 && top < innerHeight;
+    });
+    await page.waitForFunction(() => document.activeElement?.id === 'examples');
+    await page.waitForFunction(() => {
+      const cards = document.querySelectorAll('#examples article[data-playing="true"]');
+      return cards.length === 2 && Array.from(cards).every(card =>
+        card.querySelector('[role="group"]').getAnimations({ subtree: true }).some(a => a.playState === 'running'));
+    });
     assert.ok(await page.locator('#cookie-consent-banner').evaluate(el => {
       const { top, bottom } = el.getBoundingClientRect();
       return top > 0 && bottom <= innerHeight && getComputedStyle(el).position === 'fixed';
     }));
     const projects = path === '/vi' ? '/vi/du-an' : '/projects';
     assert.equal(await page.locator('#examples a').first().getAttribute('href'), projects);
-    await page.locator('#examples button').click();
+    const chat = page.locator('#examples article').last();
+    await chat.getByRole('button', { name: /Xem tiếp|Next example/ }).click();
+    await chat.getByRole('button', { name: /Xem hội thoại|View conversation/ }).click();
     const dialog = page.getByRole('dialog').filter({ hasText: 'Minh An' });
     await dialog.waitFor();
     assert.match(await dialog.locator('[aria-pressed="true"]').innerText(), /Minh An/);

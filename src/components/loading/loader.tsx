@@ -20,10 +20,12 @@ export function Loader({ onLoadingComplete, duration = 2500 }: LoaderProps) {
 
   useEffect(() => {
     let timeoutId: ReturnType<typeof setTimeout>;
+    let webgl: boolean | undefined;
     const handleResize = () => {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
-        setIsDesktop(window.innerWidth >= 1024);
+        setIsDesktop(window.innerWidth >= 1024 &&
+          (webgl ??= !!document.createElement('canvas').getContext('webgl2')));
       }, 150);
     };
     handleResize();

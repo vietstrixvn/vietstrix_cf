@@ -28,14 +28,11 @@ import { generateBreadcrumbJsonLd } from '@/utils/breadcrumb.utils';
 import { serializeJsonLd } from '@/utils/portfolio-seo';
 import type { MentionResponse } from '@/types/portfolio/post/responses';
 import { WebsiteArtwork } from './artwork';
-import { copy, type LocaleKey } from './copy';
+import { copy, projectImagesBase, type LocaleKey } from './copy';
 import { CtaLink } from './cta-link';
 import { QuoteForm } from './quote-form';
 
 type Props = { params: Promise<{ locale: string }> };
-
-const projectImagesBase =
-  'https://hcm03.vstorage.vngcloud.vn/v1/AUTH_161cb0839cf746f991ab035d9a50a0b6/vietstrix-team/vietstrix/vietstrix/project/';
 
 export const revalidate = 3600;
 

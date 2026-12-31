@@ -1,10 +1,13 @@
 'use client';
 
 import Image from 'next/image';
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
+import { ExamplePlayer } from './example-player';
 import styles from './intro.module.css';
 
 export type FeaturedWork = {
@@ -12,7 +15,59 @@ export type FeaturedWork = {
   caption: string;
   image: string;
   slug: string;
+  locale?: 'vi';
 };
+
+export function ExamplesLink({ children }: { children: string }) {
+  return (
+    <Link href={{ pathname: '/', hash: 'examples' }} onNavigate={event => {
+      const target = document.getElementById('examples');
+      if (!target) return;
+      event.preventDefault();
+      if (location.hash !== '#examples') history.pushState(null, '', '#examples');
+      gsap.registerPlugin(ScrollToPlugin);
+      gsap.to(window, {
+        scrollTo: { y: target, offsetY: parseFloat(getComputedStyle(target).scrollMarginTop), autoKill: true },
+        duration: 1.1,
+        ease: 'power1.inOut',
+        overwrite: 'auto',
+        onComplete: () => target.focus({ preventScroll: true }),
+      });
+    }}>
+      {children} <ArrowDown size={19} aria-hidden />
+    </Link>
+  );
+}
+
+export function WebsiteExample({ items }: { items: FeaturedWork[] }) {
+  const vi = useLocale() === 'vi';
+  return (
+    <ExamplePlayer label="01 / Website" title={vi ? 'Giới thiệu sản phẩm trên web' : 'Showcase your work online'}
+      count={items.length} seconds={5}>
+      {index => {
+        const work = items[index];
+        const href = { pathname: '/projects/[slug]' as const, params: { slug: work.slug } };
+        const label = (vi ? 'Xem dự án ' : 'Explore ') + work.name;
+        return (
+          <>
+            <Link className={styles.frame} href={href} locale={work.locale} prefetch={false} aria-label={label}>
+              {items.map((item, i) => (
+                <Image key={item.slug} src={item.image} alt="" width={920} height={518} data-current={i === index}
+                  sizes="(max-width: 759px) 90vw, (min-width: 1650px) 700px, 43vw" />
+              ))}
+            </Link>
+            <div className={styles.links}>
+              <Link href={href} locale={work.locale} prefetch={false} title={label}>
+                <span className="truncate">{label}</span> <ArrowUpRight className="shrink-0" size={17} />
+              </Link>
+              <Link href="/services/custom-website-design">{vi ? 'Dịch vụ website' : 'Web design'} <ArrowRight size={16} /></Link>
+            </div>
+          </>
+        );
+      }}
+    </ExamplePlayer>
+  );
+}
 
 export function FeaturedProject({ items }: { items: FeaturedWork[] }) {
   const vi = useLocale() === 'vi';

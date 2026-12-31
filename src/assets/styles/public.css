@@ -1198,45 +1198,23 @@ body:has(#cookie-consent-banner) { padding-bottom: var(--cookie-space, 0px); }
       inset-inline: -12%;
       background-size: 180% 180%;
     }
-    .hero-background::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse at 45% 45%, #26ace9, transparent 65%);
-      animation: hero-drift 5s ease-in-out infinite alternate;
-      animation-play-state: inherit;
-    }
+  }
+  .hero-background:not(:has(canvas))::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 45% 45%, #26ace9, transparent 65%);
+    animation: hero-drift 5s ease-in-out infinite alternate;
+    animation-play-state: inherit;
   }
 
   @supports (animation-timeline: view()) {
-      .home-hero .hero-background {
-        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V99Q87 91 73 97T45 97T18 97Q9 100 0 97Z'/%3E%3C/svg%3E");
-        mask-repeat: no-repeat;
-        mask-size: 100% 108%;
-        animation-name: hero-mask;
-      }
-      .home-hero .hero-copy { animation-name: hero-lift; }
-      .about-grid-content {
-        animation: about-arrive linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 85%;
-      }
-      .home-hero :is(.hero-background, .hero-copy) {
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-duration: auto;
-        animation-timeline: view();
-        animation-range: exit 0% exit 100%;
-      }
+    .about-grid-content {
+      animation: about-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
   }
-}
-
-@keyframes hero-mask {
-  to { mask-position: 0 310%; }
-}
-
-@keyframes hero-lift {
-  to { opacity: 0; transform: translateY(-80px); }
 }
 
 @keyframes about-arrive {

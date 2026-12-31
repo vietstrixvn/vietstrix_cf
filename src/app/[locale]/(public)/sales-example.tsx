@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { useLocale } from 'next-intl';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bot } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { ExamplePlayer } from './example-player';
 import styles from './intro.module.css';
 
 const examples = {
@@ -20,7 +21,42 @@ const examples = {
   ],
 };
 
-export function SalesExample({ index = 0 }: { index?: number }) {
+export function SalesPreview() {
+  const vi = useLocale() === 'vi';
+  const turns = examples[vi ? 'vi' : 'en'];
+  return (
+    <ExamplePlayer label="02 / AI Agent" title={vi ? 'Hỗ trợ đội bán hàng' : 'Help your sales team'}
+      count={turns.length} seconds={8}>
+      {index => (
+        <>
+          <div className={styles.conversation}>
+            <span className={styles.label}>{vi ? 'Hội thoại mẫu' : 'Sample conversation'}</span>
+            {turns.map(([topic, question, answer], i) => (
+              <div key={topic} className={styles.turn} aria-hidden={i !== index}>
+                <p className={styles.question}>{question}</p>
+                <div className={styles.reply}>
+                  <Bot size={22} aria-label="AI Agent" />
+                  <div>
+                    <span className={styles.typing} aria-hidden="true"><i /><i /><i /></span>
+                    <p>{answer.split(' ').map((word, n) => (
+                      <span key={n} style={{ animationDelay: `${1400 + n * 65}ms` }}>{word} </span>
+                    ))}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className={styles.links}>
+            <SalesTrigger example={index} />
+            <Link href="/services/ai-agent-development">{vi ? 'Dịch vụ AI Agent' : 'AI services'} <ArrowRight size={16} /></Link>
+          </div>
+        </>
+      )}
+    </ExamplePlayer>
+  );
+}
+
+function SalesExample({ index }: { index: number }) {
   const vi = useLocale() === 'vi';
   const [, question, answer] = examples[vi ? 'vi' : 'en'][index];
   return (
@@ -35,15 +71,15 @@ export function SalesExample({ index = 0 }: { index?: number }) {
   );
 }
 
-export function SalesTrigger({ followUp = false }: { followUp?: boolean }) {
+export function SalesTrigger({ example }: { example?: number }) {
   const vi = useLocale() === 'vi';
-  const first = followUp ? 1 : 0;
+  const first = example ?? 0;
   const [index, setIndex] = useState(first);
   return (
     <Dialog onOpenChange={open => { if (open) setIndex(first); }}>
       <DialogTrigger className="cursor-pointer inline-flex items-center gap-1 min-h-11 font-semibold hover:underline underline-offset-4">
-        {followUp
-          ? (vi ? 'Xem tiếp hội thoại' : 'Continue the chat')
+        {example !== undefined
+          ? (vi ? 'Xem hội thoại' : 'View conversation')
           : (vi ? 'Xem hội thoại mẫu với AI' : 'See a sample AI conversation')}
         <ArrowUpRight size={17} />
       </DialogTrigger>

@@ -1,14 +1,26 @@
-import Image from 'next/image';
-import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { HeroBackground } from '@/components/animations/hero-background';
 import type { PostResponse } from '@/types/portfolio';
-import { FeaturedProject, type FeaturedWork } from './featured-project';
-import { SalesExample, SalesTrigger } from './sales-example';
+import { ExamplesLink, FeaturedProject, WebsiteExample, type FeaturedWork } from './featured-project';
+import { SalesPreview, SalesTrigger } from './sales-example';
+import { copy, projectImagesBase } from './services/custom-website-design/copy';
 import styles from './intro.module.css';
 
-const website = '/services/custom-website-design';
+// Dots keep the hero visible through the edge even after the last step.
+const pixelSteps = Array<string>(6).fill('');
+[
+  '.........5...................5......',
+  '...4.2..5...4.....5...3......54....5',
+  '3...4.51.4.35.243.5.2..445.2..5.35..',
+  '4231.2.43.4.225..1234.5..21353.1524.',
+  '02134200125031013.002341151024300152',
+].forEach((row, y) => {
+  row.split('').forEach((step, x) => {
+    if (step !== '.') pixelSteps[Number(step)] += `M${x} ${y}h1v1h-1Z`;
+  });
+});
 
 function featuredWork(projects: PostResponse[], vi: boolean): FeaturedWork[] {
   const labels: Record<string, [string, string]> = {
@@ -26,19 +38,28 @@ function featuredWork(projects: PostResponse[], vi: boolean): FeaturedWork[] {
 
 export default function HeroSection({ projects = [] }: { projects?: PostResponse[] }) {
   const vi = useLocale() === 'vi';
+  const heading = vi ? 'Bạn muốn làm gì?' : 'What do you need?';
   const works = featuredWork(projects, vi);
-  const example = works.slice(1).find(work => work.name === 'Cơm Lành') ?? works[1] ?? works[0];
-  const projectLink = example
-    ? { pathname: '/projects/[slug]' as const, params: { slug: example.slug } }
-    : website;
-  const projectLabel = example
-    ? (vi ? 'Xem dự án ' : 'Explore ') + example.name
-    : (vi ? 'Xem dịch vụ website' : 'Explore web design');
+  // Start with a different project from the hero when possible.
+  const slides = [...works.slice(1), ...works.slice(0, 1)];
+  if (slides.length < 2) {
+    for (const project of copy[vi ? 'vi' : 'en'].projects.items) {
+      if (slides.some(item => item.name === project.name)) continue;
+      slides.push({ name: project.name, slug: project.slug, locale: project.locale,
+        caption: project.industry, image: projectImagesBase + project.image });
+    }
+  }
 
   return (
-    <>
+    <div className={styles.homeIntro}>
       <section className={`home-hero ${styles.hero}`}>
         <HeroBackground />
+        <svg aria-hidden="true" className={styles.pixels} viewBox="0 0 36 5"
+          preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges">
+          {pixelSteps.map((path, step) => (
+            <path key={step} d={path} style={{ animationRange: `cover ${step * 6}% cover ${step * 6 + 7}%` }} />
+          ))}
+        </svg>
         <div className={`hero-copy ${styles.intro}`}>
           <div>
             <h1 className="hero-title-main">
@@ -51,10 +72,9 @@ export default function HeroSection({ projects = [] }: { projects?: PostResponse
             </p>
             <div className={`hero-buttons ${styles.actions}`}>
               <div>
-                <a href="#examples">
+                <ExamplesLink>
                   {works.length ? (vi ? 'Xem dự án đã làm' : 'Explore our work') : (vi ? 'Xem dịch vụ' : 'Explore services')}
-                  <ArrowDown size={19} aria-hidden />
-                </a>
+                </ExamplesLink>
                 <Link href={{ pathname: '/contact-us', hash: 'contact-form' }}>
                   {vi ? 'Nhận tư vấn' : 'Talk to us'}
                 </Link>
@@ -66,39 +86,18 @@ export default function HeroSection({ projects = [] }: { projects?: PostResponse
         </div>
       </section>
 
-      <section id="examples" className={styles.examples} aria-labelledby="examples-heading">
+      <section id="examples" tabIndex={-1} className={styles.examples} aria-labelledby="examples-heading">
         <div className={styles.heading}>
-          <h2 id="examples-heading">{vi ? 'Bạn muốn làm gì?' : 'What do you need?'}</h2>
+          <h2 id="examples-heading" aria-label={heading}>
+            {Array.from(heading, (letter, i) => letter === ' ' ? letter : <span key={i}>{letter}</span>)}
+          </h2>
           <Link href="/projects">{vi ? 'Tất cả dự án' : 'All projects'} <ArrowUpRight size={17} /></Link>
         </div>
         <div className={styles.choices}>
-          <article>
-            <div>
-              <span className={styles.label}>01 / Website</span>
-              <h3>{vi ? 'Giới thiệu sản phẩm trên web' : 'Showcase your work online'}</h3>
-            </div>
-            <Link className={styles.frame} href={projectLink} prefetch={false} aria-label={projectLabel}>
-              <Image src={example?.image || '/imgs/og/service.png'} width={920} height={518} alt=""
-                sizes="(max-width: 759px) 90vw, (min-width: 1650px) 700px, 43vw" />
-            </Link>
-            <div className={styles.links}>
-              <Link href={projectLink} prefetch={false}>{projectLabel} <ArrowUpRight size={17} /></Link>
-              {example && <Link href={website}>{vi ? 'Dịch vụ website' : 'Web design'} <ArrowRight size={16} /></Link>}
-            </div>
-          </article>
-          <article>
-            <div>
-              <span className={styles.label}>02 / AI Agent</span>
-              <h3>{vi ? 'Hỗ trợ đội bán hàng' : 'Help your sales team'}</h3>
-            </div>
-            <SalesExample />
-            <div className={styles.links}>
-              <SalesTrigger followUp />
-              <Link href="/services/ai-agent-development">{vi ? 'Dịch vụ AI Agent' : 'AI services'} <ArrowRight size={16} /></Link>
-            </div>
-          </article>
+          <WebsiteExample items={slides} />
+          <SalesPreview />
         </div>
       </section>
-    </>
+    </div>
   );
 }
