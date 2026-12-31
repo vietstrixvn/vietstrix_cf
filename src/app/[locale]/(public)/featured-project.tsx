@@ -53,7 +53,7 @@ export function WebsiteExample({ items }: { items: FeaturedWork[] }) {
             <Link className={styles.frame} href={href} locale={work.locale} prefetch={false} aria-label={label}>
               {items.map((item, i) => (
                 <Image key={item.slug} src={item.image} alt="" width={920} height={518} data-current={i === index}
-                  sizes="(max-width: 759px) 90vw, (min-width: 1650px) 700px, 43vw" />
+                  sizes="(max-width: 759px) 90vw, (min-width: 1728px) 760px, 44vw" />
               ))}
             </Link>
             <div className={styles.links}>

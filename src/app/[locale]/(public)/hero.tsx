@@ -6,6 +6,7 @@ import type { PostResponse } from '@/types/portfolio';
 import { ExamplesLink, FeaturedProject, WebsiteExample, type FeaturedWork } from './featured-project';
 import { SalesPreview, SalesTrigger } from './sales-example';
 import { copy, projectImagesBase } from './services/custom-website-design/copy';
+import split from '@/components/sections/pixel-split.module.css';
 import styles from './intro.module.css';
 
 // Dots keep the hero visible through the edge even after the last step.
@@ -56,6 +57,12 @@ export default function HeroSection({ projects = [] }: { projects?: PostResponse
         <HeroBackground />
         <svg aria-hidden="true" className={styles.pixels} viewBox="0 0 36 5"
           preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges">
+          <defs>
+            <linearGradient id="examples-edge" gradientUnits="userSpaceOnUse" x2="36">
+              <stop offset="50%" stopColor="var(--project-bg, white)" />
+              <stop offset="50%" stopColor="var(--agent-bg, white)" />
+            </linearGradient>
+          </defs>
           {pixelSteps.map((path, step) => (
             <path key={step} d={path} style={{ animationRange: `cover ${step * 6}% cover ${step * 6 + 7}%` }} />
           ))}
@@ -86,7 +93,7 @@ export default function HeroSection({ projects = [] }: { projects?: PostResponse
         </div>
       </section>
 
-      <section id="examples" tabIndex={-1} className={styles.examples} aria-labelledby="examples-heading">
+      <section id="examples" tabIndex={-1} className={`${styles.examples} ${split.split}`} aria-labelledby="examples-heading">
         <div className={styles.heading}>
           <h2 id="examples-heading" aria-label={heading}>
             {Array.from(heading, (letter, i) => letter === ' ' ? letter : <span key={i}>{letter}</span>)}

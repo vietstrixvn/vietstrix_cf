@@ -1,0 +1,30 @@
+@media (min-width: 1024px) {
+  .split {
+    --panel-inset: max(3vw, (50vw - 760px) / 2);
+    position: relative;
+    background:
+      radial-gradient(ellipse 67% 48% at 72% 48%, #0183c4, transparent) right / 50% 100% no-repeat,
+      linear-gradient(to right, var(--project-bg) calc(50% + 2.7vw), var(--agent-bg) 0);
+  }
+  .split::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 50%;
+    width: 6.6vw;
+    clip-path: inset(0 0 0 10%);
+    transform: translateX(-50%);
+    background: var(--agent-bg);
+    mask: url('/icons/pixel-edge.svg') center top / 100% auto repeat-y;
+    pointer-events: none;
+  }
+  .split article:last-child::after {
+    content: "";
+    position: absolute;
+    inset: 5%;
+    z-index: -1;
+    pointer-events: none;
+    background: url('/icons/ascii.svg') center / 120px 80px;
+    mask: url('/icons/logo.svg') center / contain no-repeat;
+    opacity: var(--logo-opacity, .32);
+  }
+}
