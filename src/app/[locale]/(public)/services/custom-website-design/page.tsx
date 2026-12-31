@@ -1,4 +1,5 @@
 import './design.css';
+import layout from '@/components/sections/pixel-split.module.css';
 import Image from 'next/image';
 import { setRequestLocale } from 'next-intl/server';
 import {
@@ -27,6 +28,7 @@ import { getMentions } from '@/libs/seo/getMentions';
 import { generateBreadcrumbJsonLd } from '@/utils/breadcrumb.utils';
 import { serializeJsonLd } from '@/utils/portfolio-seo';
 import type { MentionResponse } from '@/types/portfolio/post/responses';
+import { ServiceMotion } from '../service-motion';
 import { WebsiteArtwork } from './artwork';
 import { copy, projectImagesBase, type LocaleKey } from './copy';
 import { CtaLink } from './cta-link';
@@ -80,7 +82,7 @@ function DeliverableVisual({
 }) {
   if (cardKey === 'figma') {
     return (
-      <div className="mb-5 rounded-md border border-primary-100 bg-sky-50/70 p-3.5">
+      <div className="design-diagram mb-5 rounded-md border border-primary-100 bg-sky-50/70 p-3.5">
         <div className="mb-2.5 flex items-center justify-between text-[11px] font-mono text-main/70">
           <span>FIGMA_FRAMES // 1440px &amp; 390px</span>
           <LayoutTemplate className="h-3.5 w-3.5 text-blue-600" />
@@ -104,7 +106,7 @@ function DeliverableVisual({
 
   if (cardKey === 'performance') {
     return (
-      <div className="mb-5 rounded-md border border-primary-100 bg-sky-50/70 p-3.5">
+      <div className="design-diagram mb-5 rounded-md border border-primary-100 bg-sky-50/70 p-3.5">
         <div className="mb-2.5 flex items-center justify-between text-[11px] font-mono text-main/70">
           <span>{cwvTitle}</span>
           <Gauge className="h-3.5 w-3.5 text-blue-600" />
@@ -130,7 +132,7 @@ function DeliverableVisual({
 
   if (cardKey === 'seo') {
     return (
-      <div className="mb-5 rounded-md border border-primary-100 bg-sky-50/70 p-3.5">
+      <div className="design-diagram mb-5 rounded-md border border-primary-100 bg-sky-50/70 p-3.5">
         <div className="mb-2.5 flex items-center justify-between text-[11px] font-mono text-main/70">
           <span>SCHEMA &amp; TRACKING</span>
           <SearchCheck className="h-3.5 w-3.5 text-blue-600" />
@@ -151,7 +153,7 @@ function DeliverableVisual({
   }
 
   return (
-    <div className="mb-5 rounded-md border border-primary-100 bg-sky-50/70 p-3.5">
+    <div className="design-diagram mb-5 rounded-md border border-primary-100 bg-sky-50/70 p-3.5">
       <div className="mb-2.5 flex items-center justify-between text-[11px] font-mono text-main/70">
         <span>HANDOVER_PIPELINE</span>
         <FolderGit2 className="h-3.5 w-3.5 text-blue-600" />
@@ -248,7 +250,7 @@ export default async function WebsiteDesign({ params }: Props) {
   };
 
   return (
-    <div className="website-design bg-white text-main">
+    <ServiceMotion>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(serviceJsonLd) }}
@@ -263,12 +265,12 @@ export default async function WebsiteDesign({ params }: Props) {
       />
 
       {/* 1. Hero */}
-      <header className="relative overflow-hidden bg-linear-to-br from-white via-white to-sky-100">
+      <header className={`${layout.split} design-hero relative overflow-hidden`}>
         <div
           aria-hidden="true"
           className="website-design-grid pointer-events-none absolute inset-0"
         />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 pb-12 pt-26 md:grid-cols-[1.15fr_1fr] md:px-8 md:pb-16 md:pt-32 lg:gap-12 lg:px-10 lg:pb-20 lg:pt-36">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 pb-12 pt-26 md:grid-cols-2 md:px-8 md:pb-16 md:pt-32 lg:gap-[7vw] lg:px-10 lg:pb-20 lg:pt-36">
           <div>
             <nav aria-label="Breadcrumb">
               <Link
@@ -295,7 +297,7 @@ export default async function WebsiteDesign({ params }: Props) {
                 href="#quote"
                 ctaName="hero_request_quote"
                 ctaLocation="custom_website_design_hero"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-main px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 sm:text-base"
+                className="inline-flex min-h-12 items-center justify-center gap-2 bg-main px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 sm:text-base"
               >
                 <span>{t.hero.primaryCta}</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -321,7 +323,7 @@ export default async function WebsiteDesign({ params }: Props) {
             </ul>
           </div>
 
-          <div className="mx-auto w-full max-w-md lg:max-w-xl">
+          <div className="design-art mx-auto w-full max-w-md lg:max-w-xl">
             <WebsiteArtwork />
           </div>
         </div>
@@ -383,7 +385,7 @@ export default async function WebsiteDesign({ params }: Props) {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 lg:grid-cols-2 lg:gap-y-0">
+          <div className="design-sequence mt-10 grid gap-6 lg:grid-cols-2 lg:gap-y-0">
             {/* Template column */}
             <div className="border border-slate-200 bg-slate-50/70 p-6 sm:p-8 lg:grid lg:row-span-6 lg:grid-rows-subgrid">
               <div className="mb-6 flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
@@ -396,7 +398,7 @@ export default async function WebsiteDesign({ params }: Props) {
               </div>
               <ul className="space-y-4 lg:contents">
                 {t.comparison.rows.map((row) => (
-                  <li key={row.aspect} className="flex items-start gap-3 lg:pt-4 lg:first:pt-0">
+                  <li key={row.aspect} className="design-row flex items-start gap-3 lg:pt-4 lg:first:pt-0">
                     <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-600">
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
@@ -426,7 +428,7 @@ export default async function WebsiteDesign({ params }: Props) {
               </div>
               <ul className="space-y-4 lg:contents">
                 {t.comparison.rows.map((row) => (
-                  <li key={row.aspect} className="flex items-start gap-3 lg:pt-4 lg:first:pt-0">
+                  <li key={row.aspect} className="design-row flex items-start gap-3 lg:pt-4 lg:first:pt-0">
                     <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-main text-white">
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
@@ -459,7 +461,7 @@ export default async function WebsiteDesign({ params }: Props) {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="design-sequence mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {t.websiteTypes.items.map((item) => (
               <div
                 key={item.code}
@@ -496,7 +498,7 @@ export default async function WebsiteDesign({ params }: Props) {
               </p>
             </div>
 
-            <div className="mt-8 grid gap-6 md:grid-cols-2">
+            <div className="design-sequence mt-8 grid gap-6 md:grid-cols-2">
               {t.deliverables.cards.map((card) => (
                 <div
                   key={card.key}
@@ -562,7 +564,7 @@ export default async function WebsiteDesign({ params }: Props) {
             </CtaLink>
           </div>
 
-          <div className="grid gap-8 md:grid-cols-2">
+          <div className="design-sequence grid gap-8 md:grid-cols-2">
             {t.projects.items.map((project) => (
               <Link
                 key={project.slug}
@@ -644,7 +646,7 @@ export default async function WebsiteDesign({ params }: Props) {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+          <div className="design-sequence mt-10 grid gap-6 lg:grid-cols-3">
             {t.packages.items.map((pkg) => (
               <div
                 key={pkg.id}
@@ -744,7 +746,7 @@ export default async function WebsiteDesign({ params }: Props) {
               </p>
             </div>
 
-            <div className="mt-10 grid gap-6 lg:grid-cols-2">
+            <div className="design-sequence mt-10 grid gap-6 lg:grid-cols-2">
               {mentions.map((mention) => {
                 const hasUrl =
                   typeof mention.url === 'string' &&
@@ -929,6 +931,6 @@ export default async function WebsiteDesign({ params }: Props) {
           </div>
         </div>
       </section>
-    </div>
+    </ServiceMotion>
   );
 }

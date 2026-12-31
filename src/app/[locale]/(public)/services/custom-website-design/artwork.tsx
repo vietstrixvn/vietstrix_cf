@@ -49,7 +49,7 @@ export function WebsiteArtwork() {
           stroke="#177dd9"
         />
         <path d="M27 299H413" stroke="#fff" strokeDasharray="5 4" />
-        <g className="motion-safe:animate-[floatDesign_6s_ease-in-out_infinite]">
+        <g className="design-window">
           <rect y="7" width="422" height="264" rx="14" fill="#429af3" />
           <rect
             width="422"
@@ -90,7 +90,7 @@ export function WebsiteArtwork() {
         strokeWidth="4"
         strokeLinejoin="round"
       >
-        <path d="M0 0L18 79L34 56L55 88L71 77L48 47L78 41Z" fill="#052d69" />
+        <path className="design-cursor" d="M0 0L18 79L34 56L55 88L71 77L48 47L78 41Z" fill="#052d69" />
       </g>
       <g transform="translate(36 296) skewY(-12)">
         <rect width="103" height="64" rx="9" fill="#063265" />

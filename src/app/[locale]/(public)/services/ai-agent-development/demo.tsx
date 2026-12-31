@@ -70,7 +70,7 @@ export function Demo({ lang }: { lang: 'vi' | 'en' }) {
   const vi = lang === 'vi';
   const current = scenarios[selected];
   const [label, topic, source, request, reply, question, answer] = current[lang];
-  return <div className="va-workspace">
+  return <div data-reveal className="va-workspace">
     <div className="va-switch">
       {scenarios.map(({icon: Icon, ...scenario}, i) =>
         <button key={i} aria-pressed={i === selected} onClick={() => {

@@ -3,10 +3,10 @@
 import { useMotionEnabled } from '@/contexts/motion.context';
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
-import { ArrowUpRight, ChartColumn, Headphones, Megaphone, Users, Check, Workflow, MessageSquare } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChartColumn, Headphones, Megaphone, Users, Check, Workflow, MessageSquare } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import { Container } from '../wrappers/container';
-import { SectionTag } from '../customs/section-tag.custom';
+import layout from './pixel-split.module.css';
+import styles from './agent.module.css';
 
 const examples = [
   {
@@ -46,51 +46,47 @@ export default function AgentSection() {
   const lang = vi ? 'vi' : 'en';
   const labels = vi ? ['Yêu cầu', 'AI xử lý', 'Kết quả đề xuất'] : ['Request', 'Agent task', 'Suggested result'];
   return (
-    <section id="ai-agents" className="relative scroll-mt-16 bg-white py-14 lg:py-20">
-      <Container>
-        <SectionTag title="AI Agents" />
-        <div className="grid gap-8 lg:grid-cols-[2fr_3fr] lg:gap-16">
-          <div>
-            <h2 className="text-4xl lg:text-5xl font-bold tracking-tight text-main leading-tight">
-              {vi ? 'AI Agent có thể giúp gì cho đội ngũ của bạn?' : 'What can an AI agent do for your team?'}
-            </h2>
-            <Link href="/services/ai-agent-development" className="mt-5 inline-flex items-center gap-2 text-main font-semibold underline underline-offset-4">
-              {vi ? 'Xem dịch vụ và hội thoại mẫu' : 'Explore the service and sample conversations'} <ArrowUpRight size={18} />
-            </Link>
-            <div className="mt-7 grid grid-cols-2 lg:grid-cols-1 border-t border-slate-200">
-              {examples.map(({ icon: Icon, ...copy }, i) => (
-                <button key={i} type="button" aria-pressed={index === i} onClick={() => setIndex(i)}
-                  className="cursor-pointer flex gap-3 items-center px-3 py-4 text-left text-sm sm:text-lg font-semibold border-b border-slate-200 text-main hover:bg-sky-50 aria-pressed:bg-main aria-pressed:text-white">
-                  <Icon size={20} className="shrink-0" aria-hidden />{copy[lang][0]}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-col justify-between bg-[#062d60] p-5 sm:p-9 text-white">
-            <div className="flex justify-between items-center gap-3 font-mono text-xs uppercase tracking-widest text-sky-200">
-              <span>{vi ? 'Ví dụ minh họa' : 'Illustrative example'}</span>
-              <span>0{index+1} / 04</span>
-            </div>
-            <ol key={index} aria-live="polite" className="my-7">
-              {[MessageSquare, Workflow, Check].map((Icon, i) => (
-                <li key={i} style={{ animationDelay: i * 140 + 'ms' }}
-                  className="relative flex gap-4 pb-6 last:pb-0 motion-safe:animate-[agent-step_400ms_ease-out_both]">
-                  {i < 2 && <span className="absolute left-4 top-8 bottom-0 border-l border-dashed border-sky-300/50" />}
-                  <span className="grid place-items-center size-8 rounded-full bg-sky-200 text-main shrink-0"><Icon size={17} aria-hidden /></span>
-                  <div>
-                    <h3 className="text-sm text-sky-200 font-medium mb-1">{labels[i]}</h3>
-                    <p className="text-base md:text-lg leading-snug">{examples[index][lang][i+1]}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <Link href={{ pathname: '/services/ai-agent-development', hash: 'quote' }}
-              className="inline-flex items-center justify-between gap-3 bg-white text-main px-5 py-4 font-bold hover:bg-sky-100">
-              {vi ? 'Tư vấn xây dựng AI Agent' : 'Discuss your AI agent'} <ArrowUpRight aria-hidden />
-            </Link>
-          </div>
+    <section id="ai-agents" aria-labelledby="agent-heading" className={`${layout.split} ${styles.agents} scroll-mt-20`}>
+      <div className={styles.menu}>
+        <span className={styles.caption}>AI Agent</span>
+        <h2 id="agent-heading">{vi ? 'AI Agent có thể giúp gì cho đội ngũ của bạn?' : 'What can an AI agent do for your team?'}</h2>
+        <div className={styles.options}>
+          {examples.map(({ icon: Icon, ...copy }, i) => (
+            <button key={i} type="button" aria-pressed={index === i} aria-controls="agent-example" onClick={() => setIndex(i)}>
+              <Icon size={20} aria-hidden />{copy[lang][0]}
+              {index === i && <ArrowRight size={20} aria-hidden className="ml-auto hidden lg:block" />}
+            </button>
+          ))}
         </div>
-      </Container>
+        <Link href="/services/ai-agent-development" className="inline-flex items-center gap-2 font-semibold hover:underline underline-offset-4">
+          {vi ? 'Xem dịch vụ và hội thoại mẫu' : 'Explore the service and sample conversations'} <ArrowUpRight size={18} />
+        </Link>
+      </div>
+      <article className={styles.demo}>
+        <div className={`${styles.caption} flex justify-between`}>
+          <span>{vi ? 'Ví dụ minh họa' : 'Example'}</span>
+          <span>0{index + 1} / 0{examples.length}</span>
+        </div>
+        <div id="agent-example" aria-live="polite" aria-atomic="true">
+          <h3>{examples[index][lang][0]}</h3>
+          <ol key={index}>
+            {[MessageSquare, Workflow, Check].map((Icon, i) => (
+              <li key={i} style={{ animationDelay: i * 140 + 'ms' }}
+                className="motion-safe:animate-[agent-step_400ms_ease-out_both]">
+                <span><Icon size={18} aria-hidden /></span>
+                <div>
+                  <strong>{labels[i]}</strong>
+                  <p>{examples[index][lang][i + 1]}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <Link href={{ pathname: '/services/ai-agent-development', hash: 'quote' }}
+          className="flex items-center justify-between gap-3 bg-white text-main px-5 py-4 font-bold hover:bg-sky-100">
+          {vi ? 'Tư vấn xây dựng AI Agent' : 'Discuss your AI agent'} <ArrowUpRight aria-hidden />
+        </Link>
+      </article>
     </section>
   );
 }

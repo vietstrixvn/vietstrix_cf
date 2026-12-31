@@ -1,0 +1,40 @@
+@keyframes design-rise {
+  from { opacity: .4; transform: translateY(22px); }
+}
+.service-motion .design-enter {
+  animation: design-rise .65s cubic-bezier(.18,.75,.24,1) var(--delay, 0ms) backwards;
+}
+.service-motion h2.design-enter { animation-name: design-title; }
+.service-motion :is(.design-row, details).design-enter {
+  animation-name: design-slide;
+  animation-duration: .5s;
+}
+.service-motion details[open] > p { animation: design-rise .32s ease-out; }
+.service-motion #quote form { transition: box-shadow .3s; }
+.service-motion #quote form:focus-within { box-shadow: 0 0 0 4px #007bff26; }
+
+@supports (animation-timeline: scroll()) {
+  .service-motion::before {
+    content: '';
+    position: fixed;
+    z-index: 51;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, #063265, #008cff, #35bfff);
+    transform-origin: left;
+    pointer-events: none;
+    animation: design-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes design-title {
+  from { opacity: .35; transform: translateY(18px); clip-path: inset(0 70% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes design-slide {
+  from { opacity: .35; transform: translateX(-16px); }
+}
+@keyframes design-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

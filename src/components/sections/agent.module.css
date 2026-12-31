@@ -1,0 +1,80 @@
+.agents {
+  --project-bg: #eaf4ff;
+  --agent-bg: #063265;
+  display: grid;
+  color: #082d57;
+}
+.menu, .demo {
+  padding: clamp(32px, 4vw, 76px) var(--panel-inset, 5vw);
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: clamp(18px, 1.6vw, 30px);
+}
+.caption {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: #105986;
+}
+.menu h2, .demo h3 {
+  font-size: clamp(30px, 3.4vw, 56px);
+  line-height: 1.12;
+  letter-spacing: -.04em;
+  font-weight: 730;
+  text-wrap: balance;
+}
+.options { display: grid; align-content: start; }
+.options button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #bdd2e3;
+  font-size: clamp(16px, 1.25vw, 20px);
+  font-weight: 600;
+  cursor: pointer;
+}
+.options svg { flex: none; }
+.options button:hover { background: white; }
+.options button[aria-pressed="true"] { background: var(--agent-bg); color: white; }
+.demo {
+  position: relative;
+  isolation: isolate;
+  --logo-opacity: .11;
+  grid-template-rows: auto 1fr auto;
+  color: white;
+}
+.demo .caption, .demo strong { color: #c3efff; }
+.demo h3 { font-size: clamp(26px, 2.6vw, 44px); margin-bottom: 28px; }
+.demo li { display: flex; gap: 16px; position: relative; }
+.demo li:not(:last-child) { padding-bottom: 22px; }
+.demo li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset: 36px auto 0 17px;
+  border-left: 2px dotted #8cdbff99;
+}
+.demo li > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  background: #c3efff;
+  color: var(--agent-bg);
+}
+.demo p {
+  margin-top: 4px;
+  font: 450 clamp(15px, 1.15vw, 18px)/1.48 var(--font-inter), Arial, sans-serif;
+  max-width: 58ch;
+}
+@media (min-width: 1024px) {
+  .agents { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 1023px) {
+  .menu { background: var(--project-bg); }
+  .demo { background: linear-gradient(135deg, #004ba1, var(--agent-bg)); }
+  .options { grid-template-columns: 1fr 1fr; }
+  .options button { font-size: 14px; padding: 10px 6px; gap: 7px; min-height: 54px; }
+}

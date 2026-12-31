@@ -2,8 +2,6 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useLocale } from 'next-intl';
-import { ChevronDown } from 'lucide-react';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { usePathname, Link } from '@/i18n/navigation';
 import { LangButton } from '@/components/buttons/language.button';
 import { CustomImage } from '@/components/media/image.component';
@@ -23,10 +21,6 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
     { label: vi ? 'Dịch vụ' : 'Services', href: '/services' },
     { label: vi ? 'Dự án' : 'Projects', href: '/projects' },
     { label: vi ? 'Bài viết' : 'Blog', href: '/blogs' },
-  ] as const;
-  const services = [
-    { label: vi ? 'Thiết kế website' : 'Custom websites', href: '/services/custom-website-design' },
-    { label: vi ? 'Xây dựng AI Agent' : 'AI agent development', href: '/services/ai-agent-development' },
   ] as const;
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -223,22 +217,6 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
                 if (item.href === '/blogs') {
                   return <BlogMenu key={item.href} groups={groups} className={className} />;
                 }
-                if (item.href === '/services') {
-                  return (
-                    <DropdownMenu key={item.href} modal={false}>
-                      <DropdownMenuTrigger className={className + ' cursor-pointer'}>
-                        {item.label} <ChevronDown size={15} />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent className="bg-white text-main shadow-lg" sideOffset={10}>
-                        {[...services, { label: vi ? 'Tất cả dịch vụ' : 'All services', href: item.href }].map(service => (
-                          <DropdownMenuItem key={service.href} asChild className="cursor-pointer px-4 py-3 focus:bg-sky-50">
-                            <Link prefetch={false} href={service.href}>{service.label}</Link>
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  );
-                }
                 return (
                   <Link key={item.href} prefetch={false} href={item.href} className={className}>
                     <span className="relative">
@@ -351,12 +329,6 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
                     >
                       {item.label}
                     </Link>
-                    {item.href === '/services' && services.map(service => (
-                      <Link key={service.href} href={service.href} prefetch={false}
-                        className="py-3 pl-7 text-sm text-main hover:bg-sky-50" onClick={() => setMobileOpen(false)}>
-                        {service.label}
-                      </Link>
-                    ))}
                   </div>
                 );
               })}

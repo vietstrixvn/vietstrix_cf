@@ -1,4 +1,6 @@
 import './agents.css';
+import layout from '@/components/sections/pixel-split.module.css';
+import { ServiceMotion } from '../service-motion';
 import { ArrowDown, ArrowUpRight, Plus, Check, Mail, Phone } from 'lucide-react';
 import { setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
@@ -49,12 +51,18 @@ function ConsoleArt({vi}: {vi: boolean}) {
       <rect width="600" height="280" fill="url(#va-dots)"/>
       <path stroke="#7edfff" opacity=".3" d="M0 140H600 M300 0V280"/>
       <path stroke="#92e7ff" d="M22 140h12m-6 -6v12M566 140h12m-6 -6v12"/>
+      <g className="va-stream" stroke="#94f6ff" strokeWidth="2" strokeLinecap="round">
+        <path d="M0 66H116L190 140H260 M600 214H484L410 140H340"/>
+        <path d="M0 214H116L190 140H260 M600 66H484L410 140H340"/>
+        <path d="M0 140H260 M600 140H340"/>
+      </g>
       <ellipse cx="300" cy="140" rx="215" ry="140" fill="url(#va-glow)"/>
       <g className="va-orbit" stroke="url(#va-thread)" strokeWidth="1.25">
         {Array.from({length: 60}, (_,i) =>
           <ellipse key={i} cx="300" cy="140" rx="115" ry={46 + 27 * Math.sin(i * Math.PI / 15)}
             transform={`rotate(${i*3} 300 140)`} strokeDasharray={i%4 ? '1 2' : 'none'}/>)}
       </g>
+      <circle className="va-sweep" cx="300" cy="140" r="130" stroke="#78faff" strokeWidth="3" strokeLinecap="round" strokeDasharray="68 340.4"/>
       <circle cx="300" cy="140" r="130" stroke="#94ddff" opacity=".6" strokeDasharray="1 7"/>
     </svg>
     <div className="va-log"><i/> {vi ? 'Mô phỏng' : 'Simulation'} <span>marketing.agent</span><b>▌</b></div>
@@ -106,48 +114,48 @@ export default async function AgentPage({params}: Props) {
     {'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([name,text]) =>
       ({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))},
   ];
-  return <main className="va">
+  return <ServiceMotion className="va"><main>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(schema)}}/>
-    <section className="va-wrap va-hero">
+    <header className={`${layout.split} va-banner`}> <div className="va-wrap va-hero">
       <div>
-        <div className="va-label"><Link href="/services">{vi?'Dịch vụ':'Services'}</Link> / AI Agents</div>
+        <div data-reveal className="va-label"><Link href="/services">{vi?'Dịch vụ':'Services'}</Link> / AI Agents</div>
         <h1>{vi ? <>Xây dựng <em>AI Agent</em> cho doanh nghiệp</> : <>Custom <em>AI agents</em> for your business</>}</h1>
         <p>{vi ? 'Vietstrix kết nối AI với dữ liệu và phần mềm bạn đang dùng để tra cứu đơn hàng, soạn báo giá và lập kế hoạch marketing. Bạn quyết định bước nào cần người duyệt.' : 'Vietstrix connects AI to your data and tools to check orders, draft quotes and plan campaigns. You choose which steps need approval.'}</p>
-        <div className="va-actions">
+        <div data-reveal className="va-actions">
           <a className="va-cta" href="#quote">{cta}<ArrowDown size={18}/></a>
           <a href="#demo">{vi?'Xem hội thoại':'See examples'} <ArrowDown size={17}/></a>
         </div>
       </div>
       <ConsoleArt vi={vi}/>
-    </section>
+    </div></header>
     <section id="demo" className="va-tint">
       <div className="va-wrap va-block">
-        <div className="va-label">01 / {vi?'Hội thoại mẫu':'Sample conversations'}</div>
+        <div data-reveal className="va-label">01 / {vi?'Hội thoại mẫu':'Sample conversations'}</div>
         <h2>{vi?'Bạn muốn giao việc gì cho AI Agent?':'What would you ask an AI agent to do?'}</h2>
         <p>{vi?'Chọn một bộ phận rồi thử câu hỏi tiếp theo. Các ví dụ dùng dữ liệu giả lập và không thực hiện thao tác thật.':'Choose a team and try a follow-up question. These simulations use sample data and take no real actions.'}</p>
         <Demo lang={lang}/>
-        <div className="va-actions">
+        <div data-reveal className="va-actions">
           <a className="va-cta" href="#quote">{vi ? 'Tư vấn cho quy trình của bạn' : 'Discuss your workflow'} <ArrowDown size={18}/></a>
         </div>
       </div>
     </section>
     <section className="va-wrap va-block va-split">
       <div>
-        <div className="va-label">02 / Vietstrix</div>
+        <div data-reveal className="va-label">02 / Vietstrix</div>
         <h2>{vi?'Dịch vụ phát triển AI Agent theo yêu cầu':'What does Vietstrix build?'}</h2>
         <p>{vi?'Đội ngũ Vietstrix tại TP.HCM xây dựng AI Agent theo quy trình của doanh nghiệp. Ví dụ, khi khách muốn đổi cỡ áo, AI Agent có thể tra đơn, kiểm tra hạn đổi và xem kho còn cỡ khách cần hay không. Nhân viên xem lại câu trả lời do AI soạn trước khi gửi cho khách.':'Vietstrix is a software team based in Ho Chi Minh City. We build custom websites, applications and AI agents, from the interface your staff use to the integrations behind it.'}</p>
         <Link href="/about-us">{vi?'Tìm hiểu về Vietstrix':'About Vietstrix'} <ArrowUpRight size={18}/></Link>
       </div>
-      <ol>{steps.map(([name,description],i)=><li key={name}><span>0{i+1}</span><div><h3>{name}</h3><p>{description}</p></div></li>)}</ol>
+      <ol className="design-sequence">{steps.map(([name,description],i)=><li key={name}><span>0{i+1}</span><div><h3>{name}</h3><p>{description}</p></div></li>)}</ol>
     </section>
     <section className="va-wrap va-block va-split va-faq">
-      <div><div className="va-label">03 / FAQ</div><h2>{vi?'Trước khi triển khai':'Before you start'}</h2></div>
+      <div><div data-reveal className="va-label">03 / FAQ</div><h2>{vi?'Trước khi triển khai':'Before you start'}</h2></div>
       <div>{faq.map(([q,a])=><details key={q}><summary>{q}<Plus size={19}/></summary><p>{a}</p></details>)}</div>
     </section>
     <section className="va-end">
       <div className="va-wrap va-block va-contact">
         <div>
-          <div className="va-label">04 / {vi ? 'Tư vấn và báo giá' : 'Consultation and quote'}</div>
+          <div data-reveal className="va-label">04 / {vi ? 'Tư vấn và báo giá' : 'Consultation and quote'}</div>
           <h2>{vi ? 'Bạn muốn AI Agent hỗ trợ việc gì?' : 'What would you like your agent to handle?'}</h2>
           <p>{vi ? 'Để nhận báo giá, hãy mô tả công việc, phần mềm bạn đang dùng và số yêu cầu mỗi tháng. Ví dụ, “Đội bán hàng soạn khoảng 200 báo giá mỗi tháng. Tôi muốn AI lấy dữ liệu từ CRM và soạn bản nháp để nhân viên duyệt.”' : 'Tell Vietstrix about a recurring task. We’ll review it with you to scope the work and estimate costs.'}</p>
           <h3>{vi ? 'Nội dung buổi tư vấn' : 'What we’ll cover'}</h3>
@@ -160,7 +168,7 @@ export default async function AgentPage({params}: Props) {
               'Tasks to automate and steps that need approval',
               'Data sources and software integrations',
               'Timeline, setup fees and ongoing costs',
-            ]).map(item => <li key={item}><Check size={18} aria-hidden/>{item}</li>)}
+            ]).map(item => <li data-reveal key={item}><Check size={18} aria-hidden/>{item}</li>)}
           </ul>
           <div className="va-direct">
             <a href="mailto:contact@vietstrix.com"><Mail size={18}/>contact@vietstrix.com</a>
@@ -168,10 +176,10 @@ export default async function AgentPage({params}: Props) {
           </div>
           <Link href="/contact-us">{vi ? 'Trang liên hệ' : 'Contact page'} <ArrowUpRight size={16}/></Link>
         </div>
-        <div id="quote">
+        <div data-reveal id="quote">
           <QuoteForm locale={lang} aiAgent />
         </div>
       </div>
     </section>
-  </main>;
+  </main></ServiceMotion>;
 }

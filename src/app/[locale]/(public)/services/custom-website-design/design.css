@@ -24,18 +24,105 @@
     linear-gradient(to right, rgba(6, 50, 101, 0.04) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(6, 50, 101, 0.04) 1px, transparent 1px);
   background-size: 40px 40px;
+  mask: linear-gradient(to right, black, transparent 54%);
 }
 
 .website-design details > summary::-webkit-details-marker {
   display: none;
 }
 
-[data-motion='off'] .website-design svg g {
-  animation-play-state: paused;
+.design-hero {
+  --project-bg: #eaf4ff;
+  --agent-bg: #063265;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .website-design svg g {
-    animation: none;
+.design-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 92px;
+  background: white;
+  pointer-events: none;
+}
+.design-art { position: relative; }
+.design-art svg { position: relative; }
+.design-art svg > rect { opacity: .48; }
+.design-art svg > path { stroke: #97dfff; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .design-hero { background: linear-gradient(to right, var(--project-bg) 50%, var(--agent-bg) 50%); }
+}
+@media (max-width: 767px) {
+  .design-hero { background: var(--project-bg); }
+  .design-hero::after { height: 84px; }
+  .design-art { margin-top: 18px; }
+  .design-art::before, .design-art::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
   }
+  .design-art::before {
+    inset: 16px -50vw -50%;
+    background: radial-gradient(ellipse 32% 40% at 50% 35%, #007ac4, var(--agent-bg));
+  }
+  .design-art::after {
+    left: 50%;
+    width: 54px;
+    height: 100vw;
+    top: 0;
+    transform: translate(-50%, -50%) rotate(90deg);
+    background: var(--agent-bg);
+    mask: url('/icons/pixel-edge.svg') center / 100% auto repeat-y;
+    clip-path: inset(0 0 0 10%);
+  }
+}
+.website-design #projects {
+  background: #eaf4ff;
+  box-shadow: 0 0 0 100vmax #eaf4ff;
+  clip-path: inset(0 -100vmax);
+}
+@keyframes design-pointer {
+  0%, 100% { transform: translate(12px, 12px); }
+  42%, 58% { transform: translate(-36px, -42px); }
+  50% { transform: translate(-36px, -42px) scale(.86); }
+}
+[data-motion='on'] .design-window { animation: floatDesign 6s ease-in-out infinite; }
+[data-motion='on'] .design-cursor { animation: design-pointer 6s ease-in-out infinite; }
+[data-motion='on'] .design-hero h1 { animation: design-rise .55s ease-out; }
+[data-motion='on'] .design-art svg { animation: design-rise .65s .1s ease-out backwards; }
+.design-hero.design-paused :is(.design-window, .design-cursor) { animation-play-state: paused; }
+
+.design-sequence > .design-enter:nth-child(even),
+.website-design #process .design-enter:nth-child(even) { --delay: 100ms; }
+@media (min-width: 1024px) {
+  .website-design :is(#packages, #process) .design-enter:nth-child(3) { --delay: 200ms; }
+  .website-design #process .design-enter:nth-child(4) { --delay: 300ms; }
+}
+.design-enter .design-diagram > :last-child > *,
+.website-design #quote .design-enter li {
+  animation: design-build .48s ease-out calc(var(--delay, 0ms) + 160ms) backwards;
+}
+.design-enter .design-diagram > :last-child > :nth-child(2),
+.website-design #quote li:nth-child(2) { --delay: 140ms; }
+.design-enter .design-diagram > :last-child > :nth-child(3),
+.website-design #quote li:nth-child(3) { --delay: 260ms; }
+.design-enter .design-diagram > :last-child > :nth-child(4) { --delay: 380ms; }
+.website-design #projects .design-enter .aspect-video {
+  animation: design-wipe .85s cubic-bezier(.2,.7,.3,1) var(--delay, 0ms) backwards;
+}
+.website-design :is(a, button) > svg:last-child { transition: translate .24s; }
+.website-design :is(a, button):is(:hover, :focus-visible) > svg:last-child { translate: 3px -2px; }
+.website-design :is(#packages, #projects) .design-sequence > * {
+  transition: translate .3s, box-shadow .3s, border-color .3s;
+}
+.website-design :is(#packages, #projects) .design-sequence > :is(:hover, :focus-within) {
+  translate: 0 -6px;
+  box-shadow: 0 14px 28px #0632651a;
+}
+@keyframes design-build {
+  from { opacity: .3; transform: translateY(10px) scale(.92); }
+}
+@keyframes design-wipe {
+  from { clip-path: polygon(0 0, 0 0, 0 50%, 0 50%, 0 100%, 0 100%); }
+  50% { clip-path: polygon(0 0, 72% 0, 72% 50%, 48% 50%, 48% 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 100% 0, 100% 50%, 100% 50%, 100% 100%, 0 100%); }
 }
