@@ -1,221 +1,80 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
-import { Container } from '../wrappers/container';
-import { useTranslations } from 'next-intl';
+import { useState, useCallback } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { ArrowUpRight } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
 import { useScrollPin } from '@/hooks/useScrollPin';
 import { reveal } from '@/hooks/useMotion';
 import { Illustration } from '../animations/illustration';
-import { SectionTag } from '../customs/section-tag.custom';
+import split from './pixel-split.module.css';
+import styles from './service-c.module.css';
+
+const services = [
+  ['DevelopmentCard', 'Phát triển website trọn gói', 'End-to-End Web Development', 'step.q1'],
+  ['AgentCard', 'Xây dựng AI Agent', 'Custom AI Agent Development', 'agentDescription'],
+  ['AiToCodeCard', 'Từ thiết kế AI đến website', 'AI Design to Real Website', 'step.q2'],
+  ['UxUiCard', 'Thiết kế sản phẩm và UI/UX', 'Product Design & UI/UX', 'step.q3'],
+  ['SystemCard', 'Tối ưu hệ thống web', 'Web Systems & Optimization', 'step.q4'],
+  ['MvpCard', 'Phát triển MVP cho startup', 'MVP Development for Startups', 'step.q5'],
+  ['RedesignCard', 'Thiết kế lại website', 'Website Redesign & Revamp', 'step.q6'],
+] as const;
 
 export default function ServicesAnimationSection() {
-  const t = useTranslations('Service');
-  const [activeIndex, setActiveIndex] = useState(0);
-  const lastIndexRef = useRef(0);
-
-  // Stable callback — only triggers setState when the computed index actually changes
-  // This avoids ~60 React re-renders/sec during scroll when the index stays the same
+  const vi = useLocale() === 'vi';
+  const t = useTranslations('Service.Services');
+  const [active, setActive] = useState(0);
   const handleProgress = useCallback((progress: number) => {
-    const newIndex = Math.min(Math.floor(progress * 7), 6);
-    if (newIndex !== lastIndexRef.current) {
-      lastIndexRef.current = newIndex;
-      setActiveIndex(newIndex);
-    }
+    setActive(Math.min(Math.floor(progress * services.length), services.length - 1));
   }, []);
+  const pinRef = useScrollPin<HTMLDivElement>({ end: '+=250%', onProgress: handleProgress });
 
-  const pinRef = useScrollPin<HTMLDivElement>({
-    end: '+=250%',
-    scrub: true,
-    onProgress: handleProgress,
-  });
+  function selectService(index: number) {
+    const spacer = pinRef.current?.closest('.pin-spacer');
+    if (!spacer) return;
+    const start = window.scrollY + spacer.getBoundingClientRect().top;
+    const range = spacer.clientHeight - window.innerHeight;
+    window.scrollTo({ top: start + range * (index + 0.5) / services.length, behavior: 'instant' });
+  }
 
-  const services = [
-    {
-      id: 1,
-      title: 'End-to-End Web Development',
-      description: `${t('Services.step.q1')}`,
-      card: 'DevelopmentCard' as const,
-    },
-    {
-      id: 7,
-      title: t('Services.agent'),
-      description: t('Services.agentDescription'),
-      card: 'AgentCard' as const,
-    },
-    {
-      id: 2,
-      title: 'AI Design to Real Website',
-      description: `${t('Services.step.q2')}`,
-      card: 'AiToCodeCard' as const,
-    },
-    {
-      id: 3,
-      title: 'Product Design & UI/UX',
-      description: `${t('Services.step.q3')}`,
-      card: 'UxUiCard' as const,
-    },
-    {
-      id: 4,
-      title: 'Web Systems & Optimization',
-      description: `${t('Services.step.q4')}`,
-      card: 'SystemCard' as const,
-    },
-    {
-      id: 5,
-      title: 'MVP Development for Startups',
-      description: `${t('Services.step.q5')}`,
-      card: 'MvpCard' as const,
-    },
-    {
-      id: 6,
-      title: 'Website Redesign & Revamp',
-      description: `${t('Services.step.q6')}`,
-      card: 'RedesignCard' as const,
-    },
-  ];
-
-
-
+  const heading = vi ? 'Dịch vụ' : 'Our services';
   return (
-    <section className="w-full relative bg-white overflow-visible">
-      {/* Header & Mobile layout inside normal flow */}
-      <Container width="max-w-8xl" className="mx-auto flex flex-col gap-8 md:gap-12 w-full pt-12 lg:pt-16">
-        {/* Header */}
-        <div>
-          <SectionTag title="Our Services" />
-          <div className="mt-4 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-            <h2 className="text-4xl font-bold leading-tight text-main lg:text-5xl uppercase tracking-tight">
-              Our services
-            </h2>
-            <p className="max-w-xl text-base leading-relaxed text-black/85 lg:pl-8">
-              {t('Services.description')}
-            </p>
-          </div>
-        </div>
-
-        {/* Mobile/Tablet Fallback Layout (Hidden on Desktop) */}
-        <div className="service-list lg:hidden flex flex-col gap-8 w-full">
-          {services.map((service, index) => (
-            <div
-              key={service.id}
-              ref={reveal}
-              className="relative flex flex-col overflow-hidden border border-primary-200 bg-white p-6 shadow-md"
-            >
-              {/* 4 dấu + góc */}
-              <span className="absolute top-2 left-2 text-primary-200 text-xs z-20 pointer-events-none">+</span>
-              <span className="absolute top-2 right-2 text-primary-200 text-xs z-20 pointer-events-none">+</span>
-              <span className="absolute bottom-2 left-2 text-primary-200 text-xs z-20 pointer-events-none">+</span>
-              <span className="absolute bottom-2 right-2 text-primary-200 text-xs z-20 pointer-events-none">+</span>
-
-              {/* Visual Card */}
-              <div className="service-art relative h-56 w-full flex-shrink-0 flex items-center justify-center bg-transparent mb-6 overflow-hidden">
-                <div className="w-full h-full px-4"
-                >
-                  <Illustration name={service.card} />
-                </div>
-              </div>
-              {/* Text Content */}
-              <div className="flex flex-col">
-                <span className="text-xs font-semibold uppercase tracking-wider text-secondary-500 mb-1">
-                  0{index + 1}
-                </span>
-                <h3 className="text-xl font-bold text-main mb-2">
-                  {service.title}
-                </h3>
-                <p className="text-sm text-foreground/70 leading-relaxed">
-                  {service.description}
-                </p>
-              </div>
+    <>
+      <div className="service-list lg:hidden flex flex-col gap-6 py-10">
+        <h2 className={styles.heading}>{heading}</h2>
+        {services.map(([card, vn, en, description], i) => (
+          <article key={card} ref={reveal} className={styles.mobile}>
+            <h3>0{i + 1} / {vi ? vn : en}</h3>
+            <p>{t(description)}</p>
+            <div className="service-art"><Illustration name={card} /></div>
+          </article>
+        ))}
+      </div>
+      <div ref={pinRef} className={`service-stack hidden lg:flex h-screen ${split.split} ${styles.stack}`}>
+        <div className={styles.menu}>
+          <h2 className={styles.heading}>{heading}</h2>
+          {services.map(([card, vn, en, description], i) => (
+            <div key={card} className={active === i ? 'opacity-100' : undefined}>
+              <h3>
+                <button type="button" aria-expanded={active === i} aria-controls={card}
+                  onClick={() => selectService(i)}>
+                  <span>0{i + 1}</span>{vi ? vn : en}
+                </button>
+              </h3>
+              <div id={card} aria-hidden={active !== i}><p>{t(description)}</p></div>
             </div>
           ))}
         </div>
-      </Container>
-
-      {/* Desktop Interactive Layout (Hidden on Mobile/Tablet) */}
-      <div
-        ref={pinRef}
-        className="service-stack hidden lg:flex w-full h-screen items-center justify-center overflow-hidden"
-      >
-        <Container width="max-w-8xl" className="mx-auto w-full">
-          <div className="grid grid-cols-2 gap-16 items-center min-h-[480px]">
-            {/* Left Column: Vertical Progress + Text content */}
-            <div className="flex items-start gap-8 h-[360px]">
-              {/* Vertical Progress Indicators */}
-              <div className="flex flex-col gap-3 pt-2 shrink-0 justify-center h-full">
-                {services.map((_, index) => (
-                  <div
-                    key={index}
-                    className={`w-1 transition-all duration-500 ease-out ${activeIndex === index
-                      ? 'bg-[#063265] h-12 shadow-sm'
-                      : 'bg-gray-200 h-6'
-                      }`}
-                  />
-                ))}
-              </div>
-
-              {/* Text content stack */}
-              <div className="relative flex-1 h-full">
-                {services.map((service, index) => (
-                  <div
-                    key={service.id}
-                    className={`absolute inset-0 flex flex-col justify-center transition-all duration-500 ease-out ${activeIndex === index
-                      ? 'opacity-100 translate-y-0 pointer-events-auto'
-                      : activeIndex > index
-                        ? 'opacity-0 -translate-y-12 pointer-events-none'
-                        : 'opacity-0 translate-y-12 pointer-events-none'
-                      }`}
-                  >
-                    <span className="text-sm font-semibold uppercase tracking-wider text-secondary-500 mb-2">
-                      0{index + 1} . {service.id === 7 ? 'AI Agents' : service.id === 1 ? 'Development' : service.id === 2 ? 'AI Conversion' : service.id === 3 ? 'UI/UX Design' : service.id === 4 ? 'Optimization' : service.id === 5 ? 'MVP Phase' : 'Redesign'}
-                    </span>
-                    <h3 className="text-3xl lg:text-4xl font-extrabold text-main mb-4 leading-tight">
-                      {service.title}
-                    </h3>
-                    <p className="text-lg text-foreground/80 leading-relaxed max-w-lg">
-                      {service.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Right Column: Illustration Cards Stack */}
-            <div className="relative w-full aspect-[4/3] flex items-center justify-center">
-              <div className="w-full h-full bg-white border border-primary-200 shadow-xl overflow-hidden relative">
-                {/* 4 dấu + góc */}
-                <span className="absolute top-2 left-2 text-primary-200 text-xs z-20 pointer-events-none">+</span>
-                <span className="absolute top-2 right-2 text-primary-200 text-xs z-20 pointer-events-none">+</span>
-                <span className="absolute bottom-2 left-2 text-primary-200 text-xs z-20 pointer-events-none">+</span>
-                <span className="absolute bottom-2 right-2 text-primary-200 text-xs z-20 pointer-events-none">+</span>
-
-                {services.map((service, index) => {
-                  const isCurrent = activeIndex === index;
-                  const isPassed = index < activeIndex;
-
-                  let stackStyle = 'opacity-0 scale-95 translate-y-8 z-0 pointer-events-none';
-                  if (isCurrent) {
-                    stackStyle = 'opacity-100 scale-100 translate-y-0 z-10 pointer-events-auto';
-                  } else if (isPassed) {
-                    stackStyle = 'opacity-0 -translate-y-8 scale-105 z-0 pointer-events-none';
-                  }
-
-                  return (
-                    <div
-                      key={service.id}
-                      className={`absolute inset-0 flex items-center justify-center p-6 transition-all duration-500 ease-out ${stackStyle}`}
-                    >
-                      <div className="w-full h-full scale-105"
-                      >
-                        {isCurrent && <Illustration name={service.card} />}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+        <div className={styles.stage}>
+          <div className={styles.caption}>
+            <span>0{active + 1} / 0{services.length}</span>
+            <Link href="/services">{vi ? 'Tất cả dịch vụ' : 'All services'} <ArrowUpRight size={17} /></Link>
           </div>
-        </Container>
+          <div className={styles.frame}>
+            <Illustration name={services[active][0]} />
+          </div>
+        </div>
       </div>
-    </section>
+    </>
   );
 }
