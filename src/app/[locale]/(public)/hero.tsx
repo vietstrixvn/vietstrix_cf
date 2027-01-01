@@ -4,24 +4,11 @@ import { Link } from '@/i18n/navigation';
 import { HeroBackground } from '@/components/animations/hero-background';
 import type { PostResponse } from '@/types/portfolio';
 import { ExamplesLink, FeaturedProject, WebsiteExample, type FeaturedWork } from './featured-project';
+import { PixelEdge } from './pixel-edge';
 import { SalesPreview, SalesTrigger } from './sales-example';
 import { copy, projectImagesBase } from './services/custom-website-design/copy';
 import split from '@/components/sections/pixel-split.module.css';
 import styles from './intro.module.css';
-
-// Dots keep the hero visible through the edge even after the last step.
-const pixelSteps = Array<string>(6).fill('');
-[
-  '.........5...................5......',
-  '...4.2..5...4.....5...3......54....5',
-  '3...4.51.4.35.243.5.2..445.2..5.35..',
-  '4231.2.43.4.225..1234.5..21353.1524.',
-  '02134200125031013.002341151024300152',
-].forEach((row, y) => {
-  row.split('').forEach((step, x) => {
-    if (step !== '.') pixelSteps[Number(step)] += `M${x} ${y}h1v1h-1Z`;
-  });
-});
 
 function featuredWork(projects: PostResponse[], vi: boolean): FeaturedWork[] {
   const labels: Record<string, [string, string]> = {
@@ -55,18 +42,7 @@ export default function HeroSection({ projects = [] }: { projects?: PostResponse
     <div className={styles.homeIntro}>
       <section className={`home-hero ${styles.hero}`}>
         <HeroBackground />
-        <svg aria-hidden="true" className={styles.pixels} viewBox="0 0 36 5"
-          preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges">
-          <defs>
-            <linearGradient id="examples-edge" gradientUnits="userSpaceOnUse" x2="36">
-              <stop offset="50%" stopColor="var(--project-bg, white)" />
-              <stop offset="50%" stopColor="var(--agent-bg, white)" />
-            </linearGradient>
-          </defs>
-          {pixelSteps.map((path, step) => (
-            <path key={step} d={path} style={{ animationRange: `cover ${step * 6}% cover ${step * 6 + 7}%` }} />
-          ))}
-        </svg>
+        <PixelEdge />
         <div className={`hero-copy ${styles.intro}`}>
           <div>
             <h1 className="hero-title-main">

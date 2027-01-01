@@ -1,22 +1,18 @@
+import { appInfo } from '@/constants/appInfos';
+
 export function JsonLd() {
-  const baseUrl = 'https://www.vietstrix.com';
+  const baseUrl = appInfo.domain;
 
   const organizationSchema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': `${baseUrl}/#organization`,
-    name: 'Vietstrix',
+    name: appInfo.title,
     alternateName: 'Vietstrix Team',
     url: baseUrl,
-    logo: `${baseUrl}/icons/logo-cricle.svg`,
-    description:
-      'Vietstrix is a product-driven freelance team building high-performance and scalable web applications. We partner with startups and businesses to turn ideas into reliable digital products — from design and development to deployment and growth.',
-    sameAs: [
-      'https://www.facebook.com/VietStrix',
-      'https://github.com/vietstrixvn',
-      'https://www.linkedin.com/company/vietstrix',
-      'https://www.instagram.com/vietstrix',
-    ],
+    logo: `${baseUrl}${appInfo.logo}`,
+    description: appInfo.description,
+    sameAs: appInfo.sameAs,
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer support',
@@ -28,7 +24,9 @@ export function JsonLd() {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${baseUrl}/#website`,
-    name: 'Vietstrix',
+    publisher: { '@id': organizationSchema['@id'] },
+    inLanguage: ['en', 'vi'],
+    name: appInfo.title,
     url: baseUrl,
   };
 
@@ -36,10 +34,10 @@ export function JsonLd() {
     '@context': 'https://schema.org',
     '@type': 'ProfessionalService',
     '@id': `${baseUrl}/#localbusiness`,
-    name: 'Vietstrix',
+    name: appInfo.title,
     image: `${baseUrl}/imgs/OG-Image.png`,
     url: baseUrl,
-    logo: `${baseUrl}/icons/logo-cricle.svg`,
+    logo: `${baseUrl}${appInfo.logo}`,
     telephone: '+84906723985',
     priceRange: '$$',
     address: {
@@ -76,14 +74,7 @@ export function JsonLd() {
         closes: '00:00', // Closed on Sunday
       },
     ],
-    sameAs: [
-      'https://www.facebook.com/VietStrix',
-      'https://github.com/vietstrixvn',
-      'https://www.linkedin.com/company/vietstrix',
-      'https://www.instagram.com/vietstrix',
-      'https://clutch.co/profile/vietstrix',
-      'https://www.goodfirms.co/company/vietstrix',
-    ],
+    sameAs: appInfo.sameAs,
     // Chỉ thêm aggregateRating khi có reviews (reviewCount > 0)
     // aggregateRating: {
     //   '@type': 'AggregateRating',
@@ -97,11 +88,7 @@ export function JsonLd() {
     '@type': 'Service',
     '@id': `${baseUrl}/#service`,
     serviceType: 'Software & Web Development Services',
-    provider: {
-      '@type': 'LocalBusiness',
-      name: 'Vietstrix',
-      url: baseUrl,
-    },
+    provider: { '@id': organizationSchema['@id'] },
     areaServed: 'Worldwide',
     hasOfferCatalog: {
       '@type': 'OfferCatalog',

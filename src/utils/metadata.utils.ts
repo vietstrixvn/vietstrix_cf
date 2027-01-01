@@ -1,3 +1,4 @@
+import { appInfo } from '@/constants/appInfos';
 import type { Metadata } from 'next';
 import { logError } from './logger.util';
 
@@ -185,23 +186,19 @@ export function generateArticleJsonLd(post: any) {
       '@type': 'Person',
       name: creatorName,
       ...(post.creator?.role_title ? { jobTitle: post.creator.role_title } : {}),
-      image: post.creator?.avatar_url || `${baseUrl}/icons/logo-cricle.svg`,
+      image: post.creator?.avatar_url || `${baseUrl}${appInfo.logo}`,
       sameAs: [authorUrl].filter(Boolean),
     },
     publisher: {
       '@type': 'Organization',
-      name: 'Vietstrix',
+      '@id': `${baseUrl}/#organization`,
+      name: appInfo.title,
       url: baseUrl,
       logo: {
         '@type': 'ImageObject',
-        url: `${baseUrl}/icons/logo-cricle.svg`,
+        url: `${baseUrl}${appInfo.logo}`,
       },
-      sameAs: [
-        'https://www.facebook.com/VietStrix.dev',
-        'https://github.com/vietstrixvn',
-        'https://www.linkedin.com/company/vietstrix',
-        'https://www.instagram.com/vietstrix',
-      ],
+      sameAs: appInfo.sameAs,
     },
   };
 }

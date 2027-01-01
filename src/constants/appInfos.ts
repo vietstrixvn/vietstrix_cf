@@ -38,6 +38,15 @@ export const appInfo = {
     'chuyển đổi figma sang nextjs chuẩn seo',
     'lập trình web app mvp cho startup',
   ],
+  sameAs: [
+    'https://x.com/Vietstrix',
+    'https://www.linkedin.com/company/vietstrix',
+    'https://github.com/vietstrixvn',
+    'https://www.facebook.com/VietStrix',
+    'https://www.instagram.com/vietstrix',
+    'https://clutch.co/profile/vietstrix',
+    'https://www.goodfirms.co/company/vietstrix',
+  ],
   twitterCreator: '@vietstrix',
   category: process.env.NEXT_PUBLIC_SITE_CATEGORY || 'Web Developer',
   publisher: process.env.NEXT_PUBLIC_SITE_PUBLISHER || 'Vietstrix',
@@ -197,7 +206,7 @@ export function generatePageMetadata({
   const localeKey = locale === 'vi' ? 'vi' : 'en';
   const url = `${appInfo.domain}${getLocalizedPath(path, localeKey)}`;
   const image = ogImage ?? appInfo.ogImage;
-  const fullTitle = `${title} | ${appInfo.title}`;
+  const fullTitle = path === '/' ? `${appInfo.title} | ${title}` : `${title} | ${appInfo.title}`;
   const desc = description ?? appInfo.description;
 
   const languagesAlternates = {
