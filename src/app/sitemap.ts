@@ -41,6 +41,11 @@ async function portfolioRoutes(type: 'blogs' | 'project', lang: 'en' | 'vi') {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = [
     ['/', 'daily', 1],
+    ['/agents', 'monthly', 0.8],
+    ['/agents/photo', 'monthly', 0.8],
+    ['/agents/effect', 'monthly', 0.8],
+    ['/agents/vixi', 'monthly', 0.8],
+    ['/agents/keng', 'monthly', 0.8],
     ['/about-us', 'weekly', 0.8],
     ['/services', 'weekly', 0.8],
     ['/services/ai-agent-development', 'monthly', 0.9],

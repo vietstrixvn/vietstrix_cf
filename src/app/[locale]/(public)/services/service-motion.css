@@ -13,20 +13,6 @@
 .service-motion #quote form { transition: box-shadow .3s; }
 .service-motion #quote form:focus-within { box-shadow: 0 0 0 4px #007bff26; }
 
-@supports (animation-timeline: scroll()) {
-  .service-motion::before {
-    content: '';
-    position: fixed;
-    z-index: 51;
-    inset: 0 0 auto;
-    height: 3px;
-    background: linear-gradient(90deg, #063265, #008cff, #35bfff);
-    transform-origin: left;
-    pointer-events: none;
-    animation: design-progress linear both;
-    animation-timeline: scroll(root);
-  }
-}
 @keyframes design-title {
   from { opacity: .35; transform: translateY(18px); clip-path: inset(0 70% 0 0); }
   to { clip-path: inset(0); }

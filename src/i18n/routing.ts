@@ -9,6 +9,11 @@ export const routing = defineRouting({
   localeDetection: false,
   pathnames: {
     '/': '/',
+    '/agents': '/agents',
+    '/agents/photo': '/agents/photo',
+    '/agents/effect': '/agents/effect',
+    '/agents/vixi': '/agents/vixi',
+    '/agents/keng': '/agents/keng',
     '/about-us': {
       en: '/about-us',
       vi: '/gioi-thieu',

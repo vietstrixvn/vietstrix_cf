@@ -137,8 +137,13 @@ test('sitemap includes new articles, both locales and precise pagination, or rej
     };
   };
   const urls = (await sitemap.default()).map(entry => entry.url);
-  assert.equal(urls.length, 18);
-  assert.equal(new Set(urls).size, 18);
+  assert.equal(urls.length, 28);
+  assert.equal(new Set(urls).size, urls.length);
+  for (const slug of ['', '/photo', '/effect', '/vixi', '/keng']) {
+    for (const prefix of ['', '/vi']) {
+      assert.ok(urls.includes('https://www.vietstrix.com' + prefix + '/agents' + slug));
+    }
+  }
   for (const path of ['/services/ai-agent-development', '/vi/dich-vu/xay-dung-ai-agent', '/blogs', '/vi/bai-viet', '/vi/bai-viet/unitree-go2/ben-trong-go2', '/vi/bai-viet/unitree-go2/unitree-go2']) {
     assert.ok(urls.includes('https://www.vietstrix.com' + path));
   }

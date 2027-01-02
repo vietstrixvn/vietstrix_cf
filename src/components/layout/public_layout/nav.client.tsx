@@ -19,6 +19,7 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
     { label: vi ? 'Trang chủ' : 'Home', href: '/' },
     { label: vi ? 'Giới thiệu' : 'About us', href: '/about-us' },
     { label: vi ? 'Dịch vụ' : 'Services', href: '/services' },
+    { label: 'Agents', href: '/agents' },
     { label: vi ? 'Dự án' : 'Projects', href: '/projects' },
     { label: vi ? 'Bài viết' : 'Blog', href: '/blogs' },
   ] as const;
@@ -32,7 +33,8 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
   const reducedMotion = !useMotionEnabled();
   const tweenRef = useRef<gsap.core.Tween | null>(null);
 
-  const isWhiteTextPage = pathname === '/' || pathname === '/about-us';
+  const isWhiteTextPage =
+    pathname === '/' || pathname === '/about-us' || pathname === '/agents/effect';
 
   // Optimized scroll listener with RAF
   useEffect(() => {
@@ -178,6 +180,30 @@ export default function NavBarClient({ groups }: { groups: BlogGroup[] }) {
           }}
         >
           {/* 4 dấu + góc hiển thị khi cuộn */}
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none select-none absolute -top-[7px] -left-[5px] font-mono text-[11px] leading-none text-primary-600 transition-opacity duration-300 ${scrolled ? 'opacity-100' : 'opacity-0'}`}
+          >
+            +
+          </span>
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none select-none absolute -top-[7px] -right-[5px] font-mono text-[11px] leading-none text-primary-600 transition-opacity duration-300 ${scrolled ? 'opacity-100' : 'opacity-0'}`}
+          >
+            +
+          </span>
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none select-none absolute -bottom-[7px] -left-[5px] font-mono text-[11px] leading-none text-primary-600 transition-opacity duration-300 ${scrolled ? 'opacity-100' : 'opacity-0'}`}
+          >
+            +
+          </span>
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none select-none absolute -bottom-[7px] -right-[5px] font-mono text-[11px] leading-none text-primary-600 transition-opacity duration-300 ${scrolled ? 'opacity-100' : 'opacity-0'}`}
+          >
+            +
+          </span>
           <nav className="flex items-center justify-between gap-1 md:gap-4">
             {/* Logo */}
             <div className=" flex items-center justify-center">

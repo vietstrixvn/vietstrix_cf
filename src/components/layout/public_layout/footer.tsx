@@ -45,6 +45,11 @@ export default function FooterSection() {
       href: '/services',
     },
     {
+      id: 6,
+      title: 'Agents',
+      href: '/agents',
+    },
+    {
       id: 3,
       title: 'Projects',
       href: '/projects',

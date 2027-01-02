@@ -34,6 +34,6 @@ export default function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico|templates|share|test|3d|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff|woff2|ttf|otf|html|xls|xml|txt|glb|gltf|bin)).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|templates|share|test|3d|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|ico|woff|woff2|ttf|otf|html|xls|xml|txt|glb|gltf|bin)).*)',
   ],
 };
